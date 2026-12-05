@@ -334,9 +334,12 @@
   #tour.xoff .tbtns { display: grid; grid-template-columns: 1fr 1fr; } #tour.xoff .tbtns .ghost { grid-column: 1 / -1; order: 2; }
   #tour { position: fixed; inset: 0; z-index: 60; opacity: 0; transition: opacity .45s ease; pointer-events: none; }
   #tour .tblk, #tour .tbub { pointer-events: auto; } #tour .tblk { position: fixed; }
-  #tour.paused * { pointer-events: none !important; }
+  #tour.paused .tblk, #tour.paused .tspot, #tour.paused .tbub * { pointer-events: none !important; }
+  #tour.paused .tbub { pointer-events: auto; cursor: pointer; padding: 6px 14px 6px 6px; align-items: center; }
+  #tour.paused .tbub small, #tour.paused .tbub p, #tour.paused .tbtns { display: none; }
+  #tour.paused .tfig { width: 26px; height: 46px; } #tour.paused .ttry { margin: 0; font-size: 14px; font-weight: 600; }
   #tour .tspot { --dim: rgba(10,14,12,.62); } #tour.paused .tspot { --dim: rgba(10,14,12,0); outline-color: transparent; }
-  #tour .tbub { transition: opacity .7s ease, transform .7s ease; } #tour.paused .tbub { opacity: .4; transform: translateY(10px) scale(.97); }
+  #tour .tbub { transition: opacity .7s ease, transform .7s ease; } #tour.paused .tbub { opacity: .8; transform: translateY(6px); box-shadow: 0 6px 20px rgba(0,0,0,.18); }
   #tour .ttry { display: block; font-style: normal; font-size: 12.5px; color: var(--accent); margin: -6px 0 8px; }
   #tour.on { opacity: 1; }
   #tour .tspot { position: fixed; border-radius: 14px; box-shadow: 0 0 0 200vmax var(--dim); outline: 2px solid rgba(255,255,255,.85); transition: box-shadow .7s ease, outline-color .7s ease, left .55s cubic-bezier(.3,.7,.2,1), top .55s cubic-bezier(.3,.7,.2,1), width .55s cubic-bezier(.3,.7,.2,1), height .55s cubic-bezier(.3,.7,.2,1); pointer-events: none; }
@@ -559,7 +562,7 @@ const T = {
     tour: { xT: 'Teď vidíš běžný kalendář', xP: 'Chceš si vyzkoušet i kalendář 13\u00a0×\u00a028? Reformní ponechá skutečné dny v týdnu, v Ideálním začíná každý měsíc pondělím. Zpátky přepneš kdykoli v menu.', xStay: 'Zůstanu u běžného', xDone: m => `Přepnuto na ${m.toLowerCase()} kalendář. Zpátky přepneš v menu.`,
       offerT: 'Ukážu ti, kde co najdeš', offerP: 'Projdeme spolu hlavní tlačítka přímo v kalendáři. Zabere to asi minutu a kdykoli to můžeš přeskočit.', showMe: 'Ukaž mi to', notNow: 'Teď ne',
       menu: 'Průvodce aplikací', secTips: 'Tipy', optTips: 'Zobrazovat tipy', tipsExplain: 'Krátké rady, třeba jak přejít na další měsíc nebo jak rychle zapsat událost.',
-      step: (i, n) => `${i} z ${n}`, tryIt: 'Zkus si to, nebo ťukni kamkoli a pokračuj.', next: 'Další', skip: 'Přeskočit', yes: 'Ano, chci tipy', no: 'Ne, díky',
+      step: (i, n) => `${i} z ${n}`, tryIt: 'Zkus si to, nebo ťukni kamkoli a pokračuj.', pausedTip: 'Ťukni sem a pokračuj v průvodci ›', next: 'Další', skip: 'Přeskočit', yes: 'Ano, chci tipy', no: 'Ne, díky',
       s1: 'Ahoj, já jsem tvůj průvodce. Tohle je název měsíce. Když ťukneš na „i“, vysvětlím ti, proč začíná jindy než běžný měsíc.',
       s2: 'Tímhle tlačítkem se kdykoli vrátíš na dnešek.', s3: 'Plán ukáže, co tě čeká v nejbližších dnech.', s4: 'Tady jsou úkoly, které si můžeš odškrtávat.',
       s5: 'Lupa najde událost, úkol, svátek nebo jméno.', s6: 'Plusem přidáš novou událost.',
@@ -756,7 +759,7 @@ const T = {
     tour: { xT: 'You are looking at the standard calendar', xP: 'Would you like to try the 13\u00a0×\u00a028 calendar too? Reform keeps real weekdays, in Ideal every month starts on Monday. You can switch back anytime in the menu.', xStay: 'Keep standard', xDone: m => `Switched to the ${m} calendar. Switch back in the menu.`,
       offerT: 'Let me show you around', offerP: 'We will go through the main buttons right in the calendar. It takes about a minute and you can skip it anytime.', showMe: 'Show me', notNow: 'Not now',
       menu: 'App tour', secTips: 'Tips', optTips: 'Show tips', tipsExplain: 'Short hints, for example how to move to the next month or quickly add an event.',
-      step: (i, n) => `${i} of ${n}`, tryIt: 'Try it, or tap anywhere to continue.', next: 'Next', skip: 'Skip', yes: 'Yes, show tips', no: 'No, thanks',
+      step: (i, n) => `${i} of ${n}`, tryIt: 'Try it, or tap anywhere to continue.', pausedTip: 'Tap here to continue the tour ›', next: 'Next', skip: 'Skip', yes: 'Yes, show tips', no: 'No, thanks',
       s1: 'Hi, I am your guide. This is the month name. Tap the “i” and I will explain why it starts on a different day than the standard month.',
       s2: 'This button always takes you back to today.', s3: 'Plan shows what is coming up in the next days.', s4: 'Here are your tasks to tick off.',
       s5: 'The magnifier finds an event, task, holiday or name.', s6: 'Add a new event with the plus.',
@@ -1230,7 +1233,9 @@ function startTour() {
   tour = { i: 0, el, key, rs, down, up };
   addEventListener('keydown', key, true); addEventListener('resize', rs);
   addEventListener('pointerdown', down, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
-  el.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); e.stopPropagation();
+  el.addEventListener('click', e => {
+    if (tour.paused) { e.stopPropagation(); if (e.target.closest('.tbub')) tourBackHome(); return; }
+    const b = e.target.closest('[data-tour]'); e.stopPropagation();
     if (!b && e.target.classList.contains('tblk') && !tourSteps()[tour.i].end) return tourGo(tour.i + 1); // ťuknutí do ztmavené části = další krok
     if (!b) return; const a = b.dataset.tour;
     if (a === 'next') tourGo(tour.i + 1); else if (a === 'skip') tourGo(tourSteps().length - 1); else endTour(a === 'yes'); });
@@ -1276,6 +1281,7 @@ function tourGo(i) {
 }
 function tourPause() {
   tour.paused = true; tour.el.classList.add('paused'); tour.t0 = Date.now(); let idle = 0;
+  tour.el.querySelector('.ttry').textContent = L().tour.pausedTip;
   tour.calm = anyPtr => view === 'month' && !$('sheet').classList.contains('open') && !$('drawer').classList.contains('open') && !document.querySelector('.hpop') && !document.querySelector('.onb.open') && (anyPtr || !tour.ptr);
   tour.watch = setInterval(() => {
     if (!tour) return;
@@ -1283,6 +1289,14 @@ function tourPause() {
     if (!idle) idle = Date.now();
     if (Date.now() - idle > 650) tourResume();
   }, 200);
+}
+// z šedého proužku: zavřít, co je otevřené, vrátit se do měsíce a pokračovat
+function tourBackHome() {
+  if ($('sheet').classList.contains('open')) closeSheet();
+  if ($('drawer').classList.contains('open')) closeDrawer();
+  const pop = document.querySelector('.hpop'); if (pop) pop.remove();
+  if (view !== 'month') { view = 'month'; syncMonth(todayT); render(); }
+  setTimeout(tourResume, 150);
 }
 function tourResume() { if (!tour || !tour.paused) return; clearInterval(tour.watch); tour.paused = false; tour.el.classList.remove('paused'); window.scrollTo(0, 0); tourGo(tour.i + 1); }
 function endTour(tips) {

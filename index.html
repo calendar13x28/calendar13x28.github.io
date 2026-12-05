@@ -194,7 +194,7 @@
   .ctop { display: flex; justify-content: space-between; align-items: center; }
   .cfeed { flex: 1 1 0; min-height: 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; margin: 4px -24px 0; }
   .cfeed::-webkit-scrollbar { display: none; }
-  .ccard { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; box-sizing: border-box; padding: 8px 24px 12px; display: flex; flex-direction: column; gap: 10px; max-width: 560px; margin: 0 auto; }
+  .ccard { height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; box-sizing: border-box; padding: 8px 24px 12px; display: flex; flex-direction: column; gap: 10px; max-width: 560px; margin: 0 auto; }
   .ccalc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
   .ccard:has(.ccalc) { gap: 8px; }
   .cbud td { padding: 3px 0 3px 6px; font-size: 13.5px; } .cbud tr.cday td { border-top: 0; color: var(--accent); }
@@ -207,7 +207,8 @@
   .cseg { display: flex; background: var(--line); border-radius: 999px; padding: 3px; gap: 3px; }
   .cseg button { flex: 1; border: 0; border-radius: 999px; padding: 8px 6px; font: inherit; font-size: 14px; font-weight: 600; background: transparent; color: var(--muted); transition: background .35s ease, color .35s ease; }
   .cseg button.s.on { background: #3E6FB0; color: #fff; } .cseg button.r.on { background: #2F6B57; color: #fff; }
-  .ccard .pic { width: 100%; max-height: 27vh; flex: none; }
+  .ccard .pic { width: 100%; max-height: 27vh; max-height: 27dvh; flex: none; }
+  .ccard.tight { gap: 6px; padding-top: 4px; } .ccard.tight h2 { font-size: 20px; } .ccard.tight p { font-size: 14px; line-height: 1.4; } .ccard.tight .rbt td { font-size: 12.5px; padding-top: 2px; padding-bottom: 2px; } .ccard.tight .help { font-size: 12px; } .ccard.tight .csaveb b { font-size: 19px; } .ccard.nopic .pic { display: none; } .ccard.tight .ccalc { gap: 3px 8px; } .ccard.tight .ccalc label { font-size: 12px; gap: 1px; } .ccard.tight .ccalc input { padding: 3px 8px; } .ccard.tight .cseg button { padding: 5px 6px; } .ccard.cscroll { overflow-y: auto; overscroll-behavior: contain; }
   .ccard h2 { margin: 2px 0 0; font-size: 23px; line-height: 1.2; }
   .ccard h2.cthink { font-style: italic; }
   .ccard p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink); }
@@ -1814,6 +1815,19 @@ function cmCalcHtml() {
     <div class="cseg" role="group"><button data-cmmode="greg" class="s">${C.greg}</button><button data-cmmode="ideal" class="r">${C.ideal}</button></div>
     <div class="ccalcout" aria-live="polite"></div>`;
 }
+// Každá karta komiksu se přizpůsobí výšce obrazovky: nejdřív se zmenší obrázek, pak písmo, nakonec obrázek zmizí.
+function comicFit() {
+  document.querySelectorAll('#rbv .ccard').forEach(c => {
+    const pic = c.querySelector('.pic'); c.classList.remove('tight', 'nopic', 'cscroll'); if (pic) pic.style.maxHeight = '';
+    const over = () => c.scrollHeight - c.clientHeight;
+    if (over() <= 1) return;
+    if (pic) { const h = pic.getBoundingClientRect().height; pic.style.maxHeight = Math.max(64, h - over() - 2) + 'px'; }
+    if (over() <= 1) return;
+    c.classList.add('tight'); if (pic) { pic.style.maxHeight = ''; const h = pic.getBoundingClientRect().height; if (over() > 1) pic.style.maxHeight = Math.max(64, h - over() - 2) + 'px'; }
+    if (over() > 1) c.classList.add('nopic');
+    c.classList.toggle('cscroll', over() > 1); // poslední záchrana na velmi malých displejích
+  });
+}
 function cmCalcRender() {
   const box = document.querySelector('#rbv .ccalcout'); if (!box) return;
   const l = L(), C = l.comic, p = {}, loc = lang === 'cs' ? 'cs-CZ' : 'en-GB';
@@ -1858,8 +1872,13 @@ function openRoman() {
       jump(f.querySelector('[data-k="0"]'));
     } else if (pre && f.scrollTop < 4) jump(f.querySelector(`[data-k="${lastK}"]`));
   }, { passive: true });
-  f.addEventListener('input', e => { if (e.target.matches('[data-cm]')) cmCalcRender(); });
-  f.addEventListener('click', e => { const b = e.target.closest('[data-cmmode]'); if (b) { cmMode = b.dataset.cmmode; cmCalcRender(); } });
+  f.addEventListener('input', e => { if (e.target.matches('[data-cm]')) { cmCalcRender(); comicFit(); } });
+  // když prohlížeč schová nebo ukáže lištu, výška se změní: karty se přizpůsobí a feed se znovu zarovná na aktuální kartu
+  let cIdx = 0, rT; f.addEventListener('scroll', () => { cIdx = Math.round(f.scrollTop / f.clientHeight); }, { passive: true });
+  const refit = () => { clearTimeout(rT); rT = setTimeout(() => { if (!document.getElementById('rbv')) return; comicFit(); f.style.scrollSnapType = 'none'; f.scrollTop = cIdx * f.clientHeight; requestAnimationFrame(() => { f.style.scrollSnapType = ''; }); }, 120); };
+  addEventListener('resize', refit); if (window.visualViewport) visualViewport.addEventListener('resize', refit);
+  requestAnimationFrame(comicFit);
+  f.addEventListener('click', e => { const b = e.target.closest('[data-cmmode]'); if (b) { cmMode = b.dataset.cmmode; cmCalcRender(); comicFit(); } });
   cmCalcRender();
   comicPollRender();
   if (!comicDb) (async () => { try { if (!window.claude || !claude.use) return; const db = await claude.use('db'); if (!db) return; comicDb = db;
@@ -1874,6 +1893,7 @@ function comicPollRender() {
     const pg = Math.round(comicVotes.greg / tot * 100);
     el.innerHTML = `<div class="cres"><span>${C.voteGreg}</span><b>${pg} %</b></div><div class="rbtrack"><i class="badb" style="width:${pg}%"></i></div><div class="cres"><span>${C.voteIdeal}</span><b>${100 - pg} %</b></div><div class="rbtrack"><i class="okb" style="width:${100 - pg}%"></i></div><small class="help">${C.votesN(tot)}</small>`;
   });
+  comicFit();
 }
 async function comicVote(v) {
   store.set('myVote', v); comicPollRender();

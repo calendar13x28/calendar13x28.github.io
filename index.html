@@ -351,6 +351,9 @@
   #tour .tbtns { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
   #tour .tbtns button { font: inherit; font-size: 15px; padding: 9px 14px; border-radius: 12px; border: 0; }
   #tour .tbtns .ghost { background: transparent; color: var(--muted); } #tour .tbtns .primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .mseg { display: flex; gap: 2px; margin: -4px 4px 10px; padding: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 11px; }
+  .mseg button { flex: 1; border: 0; border-radius: 9px; padding: 5px 4px; min-height: 30px; font: inherit; font-size: 13.5px; font-weight: 500; background: transparent; color: var(--muted); transition: background-color .35s ease, color .35s ease; }
+  .mseg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
   .hint { background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 8px 12px; font-size: 14px; margin: 0 4px 10px; }
   .plan { display: grid; gap: 14px; margin: 0 4px; }
   .pday h3 { font-size: 15px; margin: 0 0 6px; cursor: pointer; display: flex; gap: 8px; align-items: baseline; }
@@ -567,7 +570,7 @@ const T = {
       s2: 'Tímhle tlačítkem se kdykoli vrátíš na dnešek.', s3: 'Plán ukáže, co tě čeká v nejbližších dnech.', s4: 'Tady jsou úkoly, které si můžeš odškrtávat.',
       s5: 'Lupa najde událost, úkol, svátek nebo jméno.', s6: 'Plusem přidáš novou událost.',
       s7: 'Když podržíš prst na dni, rovnou do něj zapíšeš událost. Podrženou událost pak můžeš přetáhnout na jiný den.',
-      s8: 'V menu přepneš kalendář a najdeš nastavení.', s9: 'Přejeď prstem do strany a dostaneš se na další měsíc.',
+      s8: 'V menu najdeš nastavení, svátky, převodník data a další možnosti.', sSeg: 'Tady přepínáš mezi kalendáři. Všechny tři ukazují stejné události, liší se jen datum.', s9: 'Přejeď prstem do strany a dostaneš se na další měsíc.',
       end: 'To je všechno. Mám ti i dál občas ukázat nějaký tip? Změnit to můžeš kdykoli v nastavení.' },
     hexT: (m, d) => `Proč ${m} začíná ${d}?`, hexP: (m, a, b) => `Měsíce kalendáře 13 × 28 mají vždy 28 dní, proto začínají jindy než běžné měsíce. ${m} trvá od ${a} do ${b} běžného kalendáře.`,
     hexToday: (d, g) => `Dnes je ${d}, v běžném kalendáři ${g}`,
@@ -764,7 +767,7 @@ const T = {
       s2: 'This button always takes you back to today.', s3: 'Plan shows what is coming up in the next days.', s4: 'Here are your tasks to tick off.',
       s5: 'The magnifier finds an event, task, holiday or name.', s6: 'Add a new event with the plus.',
       s7: 'Hold your finger on a day to add an event right there. Hold an event to drag it to another day.',
-      s8: 'The menu lets you switch calendars and find settings.', s9: 'Swipe sideways to move to the next month.',
+      s8: 'The menu has settings, holidays, the date converter and more.', sSeg: 'Switch between calendars here. All three show the same events, only the dates differ.', s9: 'Swipe sideways to move to the next month.',
       end: 'That is all. Should I keep showing you a tip now and then? You can change this anytime in settings.' },
     hexT: (m, d) => `Why does ${m} start on ${d}?`, hexP: (m, a, b) => `Months in the 13 × 28 calendar always have 28 days, so they start on different days than standard months. ${m} runs from ${a} to ${b} in the standard calendar.`,
     hexToday: (d, g) => `Today is ${d}, ${g} in the standard calendar.`,
@@ -1207,7 +1210,7 @@ let tour = null;
 function tourSteps() {
   const t = L().tour;
   return [
-    { sel: 'header h1', t: t.s1 }, { sel: '.todaybtn', t: t.s2 }, { sel: '[data-act="goPlan"]', t: t.s3 }, { sel: '[data-act="goTasks"]', t: t.s4 },
+    { sel: 'header h1', t: t.s1 }, { sel: '.mseg', t: t.sSeg }, { sel: '.todaybtn', t: t.s2 }, { sel: '[data-act="goPlan"]', t: t.s3 }, { sel: '[data-act="goTasks"]', t: t.s4 },
     { sel: '[data-act="search"]', t: t.s5 }, { sel: '#fab', t: t.s6 }, { sel: '#mgrid .cell.today', alt: '#mgrid .cell:not(.other)', t: t.s7 },
     { sel: '[data-act="menu"]', t: t.s8 }, { sel: '#mgrid', t: t.s9, swipe: true }, { end: true, t: t.end },
   ];
@@ -1370,6 +1373,7 @@ function renderMonth() {
       <div class="nav">${viewBtns()}<button class="arrow" data-act="prevM" aria-label="${l.prev}">‹</button>${todayBtn('todayM')}<button class="arrow" data-act="nextM" aria-label="${l.next}">›</button>${searchBtn()}</div>
     </header>
     ${todayCard()}
+    <div class="mseg" role="group" aria-label="${l.secType || ''}">${MODES.map(m => `<button data-mmode="${m}" class="${mode === m ? 'on' : ''}">${l.modeName[m]}</button>`).join('')}</div>
     <div class="grid">${l.wdS.map(d => `<div class="dow">${d}</div>`).join('')}</div><div class="grid mgrid" id="mgrid">${cells.map(c => c.bar
       ? `<div class="barwrap ${c.inMonth ? '' : 'other'}">${c.bar.length > 1 ? `<div class="barcap">${l.outBoth}</div>` : ''}<div class="bar">${c.bar.map(t => cellHtml({ t, inMonth: true }, true)).join('')}</div></div>` : cellHtml(c)).join('')}</div>`;
   if (!store.get('swipeHinted', false)) { clearTimeout(swipeTipTimer); swipeTipTimer = setTimeout(swipeHint, 1400); }
@@ -2509,6 +2513,8 @@ document.addEventListener('click', e => {
     return openEvent({ date: iso(d), time: hhmm(nh * 60), end: hhmm(Math.min(nh * 60 + 60, 1439)) });
   }
   if (!e.target.closest('#app')) return;
+  { const mb = e.target.closest('[data-mmode]'); if (mb) { if (mb.dataset.mmode === mode) return; // přepnutí kalendáře lištou nad měsícem
+      const prevT = mode === 'greg' ? Date.UTC(gy, gm - 1, 15) : from13(vy, vm, 14); mode = mb.dataset.mmode; store.set('mode2', mode); syncMonth(prevT); buzz(); return render(); } }
   if (act === 'hexp') return headerInfo();
   if (act === 'menu') return openDrawer();
   if (act === 'prevM') { navMonth(-1); return render(); }

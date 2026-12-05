@@ -1167,7 +1167,6 @@ function renderMonth() {
       <div class="nav">${viewBtns()}<button class="arrow" data-act="prevM" aria-label="${l.prev}">‹</button>${todayBtn('todayM')}<button class="arrow" data-act="nextM" aria-label="${l.next}">›</button>${searchBtn()}</div>
     </header>
     ${todayCard()}
-    ${events.length ? '' : `<div class="hint">${l.hintMonth}</div>`}
     <div class="grid">${l.wdS.map(d => `<div class="dow">${d}</div>`).join('')}</div><div class="grid mgrid" id="mgrid">${cells.map(c => c.bar
       ? `<div class="barwrap ${c.inMonth ? '' : 'other'}">${c.bar.length > 1 ? `<div class="barcap">${l.outBoth}</div>` : ''}<div class="bar">${c.bar.map(t => cellHtml({ t, inMonth: true }, true)).join('')}</div></div>` : cellHtml(c)).join('')}</div>`;
 }

@@ -330,6 +330,17 @@
   h1.hexp { cursor: pointer; } .hexpi { display: inline-block; vertical-align: -2px; opacity: .7; }
   .hpop { position: fixed; left: 12px; right: 12px; max-width: 420px; margin: 0 auto; z-index: 30; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.18); opacity: 0; transform: translateY(-6px); transition: opacity .35s ease, transform .35s ease; }
   .hpop.on { opacity: 1; transform: none; } .hpop b { display: block; font-size: 15px; margin-bottom: 4px; } .hpop p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
+  #tour { position: fixed; inset: 0; z-index: 60; opacity: 0; transition: opacity .45s ease; }
+  #tour.on { opacity: 1; }
+  #tour .tspot { position: fixed; border-radius: 14px; box-shadow: 0 0 0 200vmax rgba(10,14,12,.62); outline: 2px solid rgba(255,255,255,.85); transition: left .55s cubic-bezier(.3,.7,.2,1), top .55s cubic-bezier(.3,.7,.2,1), width .55s cubic-bezier(.3,.7,.2,1), height .55s cubic-bezier(.3,.7,.2,1); pointer-events: none; }
+  #tour .tbub { position: fixed; left: 12px; right: 12px; max-width: 440px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end; background: var(--card); color: var(--ink); border-radius: 18px; padding: 12px 14px 12px 8px; box-shadow: 0 12px 40px rgba(0,0,0,.3); transition: top .55s cubic-bezier(.3,.7,.2,1), bottom .55s cubic-bezier(.3,.7,.2,1); }
+  #tour .tbub.in .ttx { animation: tIn .5s ease; } @keyframes tIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  #tour .tfig { width: 54px; height: 94px; flex: none; }
+  #tour .ttx { flex: 1; min-width: 0; } #tour small { display: block; color: var(--muted); font-size: 12px; min-height: 15px; }
+  #tour p { margin: 2px 0 10px; font-size: 15.5px; line-height: 1.45; min-height: 3em; }
+  #tour .tbtns { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  #tour .tbtns button { font: inherit; font-size: 15px; padding: 9px 14px; border-radius: 12px; border: 0; }
+  #tour .tbtns .ghost { background: transparent; color: var(--muted); } #tour .tbtns .primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
   .hint { background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 8px 12px; font-size: 14px; margin: 0 4px 10px; }
   .plan { display: grid; gap: 14px; margin: 0 4px; }
   .pday h3 { font-size: 15px; margin: 0 0 6px; cursor: pointer; display: flex; gap: 8px; align-items: baseline; }
@@ -538,6 +549,14 @@ const T = {
     rel: n => n === 0 ? 'dnes' : n === 1 ? 'zítra' : n < 5 ? `za ${n} dny` : `za ${n} dní`,
     plan: 'Plán', planEmpty: 'Na příštích dnech nic není.', planWeek: 'Týden', planMonth: 'Měsíc (28 dní)', planMonthS: 'Měsíc', planEmptyWeek: 'Tento týden nic není. Zkus přepnout na Měsíc.',
     todayIs: 'Dnes je', stdDate: 'běžně', deleted: 'Smazáno', undo: 'Vrátit', newItem: 'Nová událost',
+    tour: { menu: 'Průvodce aplikací', secTips: 'Tipy', optTips: 'Zobrazovat tipy', tipsExplain: 'Krátké rady, třeba jak přejít na další měsíc nebo jak rychle zapsat událost.',
+      step: (i, n) => `${i} z ${n}`, next: 'Další', skip: 'Přeskočit', yes: 'Ano, chci tipy', no: 'Ne, díky',
+      s1: 'Ahoj, já jsem tvůj průvodce. Tohle je název měsíce. Když ťukneš na „i“, vysvětlím ti, proč začíná jindy než běžný měsíc.',
+      s2: 'Tímhle tlačítkem se kdykoli vrátíš na dnešek.', s3: 'Plán ukáže, co tě čeká v nejbližších dnech.', s4: 'Tady jsou úkoly, které si můžeš odškrtávat.',
+      s5: 'Lupa najde událost, úkol, svátek nebo jméno.', s6: 'Plusem přidáš novou událost.',
+      s7: 'Když podržíš prst na dni, rovnou do něj zapíšeš událost. Podrženou událost pak můžeš přetáhnout na jiný den.',
+      s8: 'V menu přepneš kalendář a najdeš nastavení.', s9: 'Přejeď prstem do strany a dostaneš se na další měsíc.',
+      end: 'To je všechno. Mám ti i dál občas ukázat nějaký tip? Změnit to můžeš kdykoli v nastavení.' },
     hexT: (m, d) => `Proč ${m} začíná ${d}?`, hexP: (m, a, b) => `Měsíce kalendáře 13 × 28 mají vždy 28 dní, proto začínají jindy než běžné měsíce. ${m} trvá od ${a} do ${b} běžného kalendáře.`,
     hexToday: (d, g) => `Dnes je ${d}, v běžném kalendáři ${g}`,
     swipeTip: 'Přejeď prstem do strany a dostaneš se na další měsíc.',
@@ -724,6 +743,14 @@ const T = {
     rel: n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`,
     plan: 'Schedule', planEmpty: 'Nothing coming up.', planWeek: 'Week', planMonth: 'Month (28 days)', planMonthS: 'Month', planEmptyWeek: 'Nothing this week. Try switching to Month.',
     todayIs: 'Today is', stdDate: 'standard', deleted: 'Deleted', undo: 'Undo', newItem: 'New event',
+    tour: { menu: 'App tour', secTips: 'Tips', optTips: 'Show tips', tipsExplain: 'Short hints, for example how to move to the next month or quickly add an event.',
+      step: (i, n) => `${i} of ${n}`, next: 'Next', skip: 'Skip', yes: 'Yes, show tips', no: 'No, thanks',
+      s1: 'Hi, I am your guide. This is the month name. Tap the “i” and I will explain why it starts on a different day than the standard month.',
+      s2: 'This button always takes you back to today.', s3: 'Plan shows what is coming up in the next days.', s4: 'Here are your tasks to tick off.',
+      s5: 'The magnifier finds an event, task, holiday or name.', s6: 'Add a new event with the plus.',
+      s7: 'Hold your finger on a day to add an event right there. Hold an event to drag it to another day.',
+      s8: 'The menu lets you switch calendars and find settings.', s9: 'Swipe sideways to move to the next month.',
+      end: 'That is all. Should I keep showing you a tip now and then? You can change this anytime in settings.' },
     hexT: (m, d) => `Why does ${m} start on ${d}?`, hexP: (m, a, b) => `Months in the 13 × 28 calendar always have 28 days, so they start on different days than standard months. ${m} runs from ${a} to ${b} in the standard calendar.`,
     hexToday: (d, g) => `Today is ${d}, ${g} in the standard calendar.`,
     swipeTip: 'Swipe sideways to move to the next month.',
@@ -1159,6 +1186,68 @@ function todayBtn(act) {
   const n = mode === 'greg' ? new Date(todayT).getUTCDate() : (to13(todayT).day || (to13(todayT).out === 1 ? L().out1s : L().out2s));
   return `<button class="todaybtn" data-act="${act}" aria-label="${L().today}" title="${L().today}"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3.5" y="5" width="21" height="19.5" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10.5h21" stroke="currentColor" stroke-width="2"/><path d="M9.5 3v4M18.5 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${esc(n)}</span></button>`;
 }
+// ---------- Průvodce s postavičkou: ztmaví obrazovku a postupně ukáže hlavní ovládání ----------
+let tour = null;
+function tourSteps() {
+  const t = L().tour;
+  return [
+    { sel: 'header h1', t: t.s1 }, { sel: '.todaybtn', t: t.s2 }, { sel: '[data-act="goPlan"]', t: t.s3 }, { sel: '[data-act="goTasks"]', t: t.s4 },
+    { sel: '[data-act="search"]', t: t.s5 }, { sel: '#fab', t: t.s6 }, { sel: '#mgrid .cell.today', alt: '#mgrid .cell:not(.other)', t: t.s7 },
+    { sel: '[data-act="menu"]', t: t.s8 }, { sel: '#mgrid', t: t.s9, swipe: true }, { end: true, t: t.end },
+  ];
+}
+function startTour() {
+  if (tour || document.querySelector('.onb.open')) return;
+  if (view !== 'month') { view = 'month'; syncMonth(todayT); render(); }
+  window.scrollTo(0, 0);
+  const el = document.createElement('div'); el.id = 'tour'; el.setAttribute('role', 'dialog');
+  el.innerHTML = `<div class="tspot"></div><div class="tbub"><svg class="tfig" viewBox="0 0 80 140" aria-hidden="true"><use href="#benHappy"/></svg><div class="ttx"><small></small><p></p><div class="tbtns"></div></div></div>`;
+  document.body.appendChild(el);
+  const key = e => { if (!tour) return; e.stopImmediatePropagation(); const k = e.key, st = tourSteps()[tour.i];
+    if (k === 'Escape') { e.preventDefault(); return st.end ? endTour(false) : tourGo(tourSteps().length - 1); }
+    if (['ArrowRight', 'Enter', ' '].includes(k) && !st.end) { e.preventDefault(); tourGo(tour.i + 1); }
+    if (k === 'ArrowLeft' && tour.i > 0) { e.preventDefault(); tourGo(tour.i - 1); } };
+  const rs = () => tour && tourGo(tour.i);
+  tour = { i: 0, el, key, rs };
+  addEventListener('keydown', key, true); addEventListener('resize', rs);
+  el.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); e.stopPropagation(); if (!b) return; const a = b.dataset.tour;
+    if (a === 'next') tourGo(tour.i + 1); else if (a === 'skip') tourGo(tourSteps().length - 1); else endTour(a === 'yes'); });
+  requestAnimationFrame(() => { el.classList.add('on'); tourGo(0); });
+}
+function tourGo(i) {
+  const steps = tourSteps(), t = L().tour, el = tour.el, spot = el.querySelector('.tspot'), bub = el.querySelector('.tbub');
+  let s = steps[i], target = null;
+  while (s && !s.end) { target = document.querySelector(s.sel) || (s.alt && document.querySelector(s.alt)); if (target && target.getClientRects().length) break; i++; s = steps[i]; }
+  tour.i = i;
+  const shown = steps.filter(x => !x.end).length;
+  el.querySelector('small').textContent = s.end ? '' : t.step(i + 1, shown);
+  el.querySelector('p').textContent = s.t;
+  el.querySelector('.tbtns').innerHTML = s.end
+    ? `<button class="ghost" data-tour="no">${t.no}</button><button class="primary" data-tour="yes">${t.yes}</button>`
+    : `<button class="ghost" data-tour="skip">${t.skip}</button><button class="primary" data-tour="next">${t.next}</button>`;
+  const W = innerWidth, H = innerHeight;
+  if (s.end || !target) {
+    Object.assign(spot.style, { left: W / 2 + 'px', top: H / 2 + 'px', width: '0px', height: '0px' });
+    Object.assign(bub.style, { top: Math.max(16, H / 2 - 110) + 'px', bottom: 'auto' });
+  } else {
+    const r = target.getBoundingClientRect(), pad = 6, big = r.height > H * .5;
+    const top = Math.max(4, r.top - pad), h = Math.min(H - 8, r.height + pad * 2);
+    Object.assign(spot.style, { left: Math.max(4, r.left - pad) + 'px', top: top + 'px', width: Math.min(W - 8, r.width + pad * 2) + 'px', height: h + 'px' });
+    if (big) Object.assign(bub.style, { top: 'auto', bottom: '18px' });
+    else if (top + h + 210 < H) Object.assign(bub.style, { top: top + h + 12 + 'px', bottom: 'auto' });
+    else Object.assign(bub.style, { top: 'auto', bottom: H - top + 12 + 'px' });
+    if (s.swipe && target.animate) setTimeout(() => target.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-38px)', offset: .45 }, { transform: 'translateX(0)' }], { duration: 1600, easing: 'cubic-bezier(.45,0,.25,1)' }), 500);
+  }
+  bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in');
+  const b = el.querySelector('.tbtns .primary'); if (b) b.focus({ preventScroll: true });
+}
+function endTour(tips) {
+  if (!tour) return;
+  store.set('tips', !!tips); store.set('toured', true); store.set('swipeHinted', true);
+  const { el, key, rs } = tour; tour = null;
+  removeEventListener('keydown', key, true); removeEventListener('resize', rs);
+  el.classList.remove('on'); setTimeout(() => el.remove(), 450);
+}
 // bublina s vysvětlením, proč měsíc začíná a končí v jiné dny běžného kalendáře
 function headerInfo() {
   const l = L(), old = document.querySelector('.hpop'); if (old) { old.remove(); return; }
@@ -1180,7 +1269,7 @@ function headerInfo() {
 // jednorázová ukázka, že se mezi měsíci přechází přejetím prstem (jen na dotykových zařízeních)
 let swipeTipTimer;
 function swipeHint() {
-  if (store.get('swipeHinted', false) || !matchMedia('(pointer: coarse)').matches || view !== 'month') return;
+  if (store.get('swipeHinted', false) || !store.get('tips', false) || !matchMedia('(pointer: coarse)').matches || view !== 'month') return;
   if (document.querySelector('.onb.open')) { swipeTipTimer = setTimeout(swipeHint, 1500); return; }
   const g = $('mgrid'); if (!g || !g.animate) return;
   store.set('swipeHinted', true);
@@ -1320,7 +1409,7 @@ function renderDay() {
       <div class="t"><h1 class="daytitle">${esc(dayTitle(t))}<small>${esc(daySub(t))}</small></h1></div>
       <div class="nav">${viewBtns()}<button class="arrow" data-act="prevD" aria-label="${l.prev}">‹</button>${todayBtn('todayD')}<button class="arrow" data-act="nextD" aria-label="${l.next}">›</button>${searchBtn()}</div>
     </div>
-    ${!evs.length && !store.get('hintDayDone', false) ? `<div class="hint" style="margin:0 0 8px">${l.hintDay}</div>` : ''}
+    ${!evs.length && store.get('tips', false) && !store.get('hintDayDone', false) ? `<div class="hint" style="margin:0 0 8px">${l.hintDay}</div>` : ''}
     <div class="allday">
       <div class="lbl"><span>${l.allDay}</span><button data-act="addAll">${l.add}</button></div>
       ${hol.map(h => `<div class="ad-item ${h.type === 'off' ? 'hol' : 'sig'}"><span class="tt">${esc(h.long)}</span></div>`).join('')}
@@ -2111,6 +2200,10 @@ function renderTasksPage() {
     <div class="dtitle" style="padding-top:4px">${l.behSettings}</div>
     <div class="dsec first">${l.tasks}</div>
     <button class="ditem" data-act="donePage"><span class="ic">${ico('tasks')}</span>${l.doneSettings}<span class="val">${autoDel ? l.adShort(autoDel) : l.adNeverS} ${ico('chev', 16)}</span></button>
+    <div class="dsec">${l.tour.secTips}</div>
+    <label class="dtoggle"><span>${l.tour.optTips}</span><input type="checkbox" class="tgl" data-opt="tips" ${store.get('tips', false) ? 'checked' : ''}></label>
+    <div class="help" style="padding:0 16px 8px">${l.tour.tipsExplain}</div>
+    <button class="ditem" data-act="tourStart"><span class="ic">${ico('info')}</span>${l.tour.menu}</button>
     <div class="dsec">${l.secFeedback}</div>
     <label class="dtoggle"><span>${l.optVib}</span><input type="checkbox" class="tgl" data-opt="vib" ${vib ? 'checked' : ''}></label>
     <div class="help" style="padding:0 16px 8px">${l.vibExplain}</div>
@@ -2189,6 +2282,7 @@ function renderDrawer() {
     <button class="ditem" data-act="howto"><span class="ic">${ico('help')}</span>${l.howto}</button>
     <button class="ditem" data-act="benefits"><span class="ic">${ico('star')}</span>${l.ben.title}</button>
     <button class="ditem" data-act="roman"><span class="ic">${ico('save')}</span>${l.ben.romanTitle}</button>
+    <button class="ditem" data-act="tourStart"><span class="ic">${ico('info')}</span>${l.tour.menu}</button>
     <button class="ditem" data-act="feedback"><span class="ic">${ico('mail')}</span>${l.feedback}</button>`;
   const m = $('m7name');
   if (m) m.oninput = e => { m7 = e.target.value.trim(); store.set('m7', m7); render(); };
@@ -2267,6 +2361,7 @@ $('drawer').addEventListener('click', e => {
   if (act === 'datePage') { openSubPage('date'); return; }
   if (act === 'lookPage') { openSubPage('look'); return; }
   if (act === 'tasksPage') { openSubPage('tasks'); return; }
+  if (act === 'tourStart') { closeDrawer(); setTimeout(startTour, 500); return; }
   if (act === 'donePage') { openSubPage('done'); return; }
   if (b.dataset.autodel) { setAutoDel(+b.dataset.autodel); return; }
   if (act === 'daysPage') { openSubPage('days'); return; }
@@ -2303,7 +2398,7 @@ document.addEventListener('click', e => {
   if (act === 'benPrev') { benStep--; return renderBenView('r'); }
   if (act === 'onbNext') { onbStep++; return renderOnb('l'); }
   if (act === 'onbBack') { onbStep--; return renderOnb('r'); }
-  if (act === 'onbEnd') { $('onb').classList.remove('open'); store.set('onboarded', true); return; }
+  if (act === 'onbEnd') { $('onb').classList.remove('open'); store.set('onboarded', true); if (!store.get('toured', false)) setTimeout(startTour, 600); return; }
   if (act === 'onbBen') { $('onb').classList.remove('open'); store.set('onboarded', true); setTimeout(openBenefits, 250); return; }
   if (e.target.closest('#fab')) {
     if (view === 'tasks') { $('taddI').focus(); return; }
@@ -2375,7 +2470,7 @@ $('app').addEventListener('change', e => {
 // přejetí prstem mezi měsíci a dny
 let sx = null, sy = 0, edgeStart = false;
 let lx = 0, ly = 0;
-const SWIPE_SKIP = 'input,select,textarea,#drawer,#dscrim,#sheet,#scrim,#onb,#benv,#rbv,#toast';
+const SWIPE_SKIP = 'input,select,textarea,#drawer,#dscrim,#sheet,#scrim,#onb,#benv,#rbv,#toast,#tour';
 document.addEventListener('touchstart', e => { if (e.touches.length !== 1 || e.target.closest(SWIPE_SKIP) || $('sheet').classList.contains('open') || $('drawer').classList.contains('open')) { sx = null; return; } sx = lx = e.touches[0].clientX; sy = ly = e.touches[0].clientY; edgeStart = sx < 36; }, { passive: true });
 document.addEventListener('touchmove', e => { if (sx !== null && e.touches.length === 1) { lx = e.touches[0].clientX; ly = e.touches[0].clientY; } }, { passive: true });
 document.addEventListener('touchcancel', e => swipeEnd(lx, ly), { passive: true });
@@ -2498,7 +2593,7 @@ $('rbv').addEventListener('touchend', e => { if (rsy === null) return; const dy 
 // výhody: přejetí doleva = další, doprava = předchozí
 let bsx = null, bsy = 0, bdown = false;
 const benClose = () => { const v = $('benv'); v.classList.remove('drag'); v.style.transform = 'translateY(100%)'; v.style.opacity = '0';
-  setTimeout(() => { v.classList.remove('open'); v.style.transform = ''; v.style.opacity = ''; }, 420); };
+  setTimeout(() => { v.classList.remove('open'); v.style.transform = ''; v.style.opacity = ''; if (store.get('onboarded', false) && !store.get('toured', false)) setTimeout(startTour, 400); }, 420); };
 $('benv').addEventListener('touchstart', e => { if (e.touches.length !== 1) { bsx = null; return; } bsx = e.touches[0].clientX; bsy = e.touches[0].clientY; bdown = false; }, { passive: true });
 $('benv').addEventListener('touchmove', e => {
   if (bsx === null) return; const dx = e.touches[0].clientX - bsx, dy = e.touches[0].clientY - bsy;

@@ -334,6 +334,8 @@
   #tour.xoff .tbtns { display: grid; grid-template-columns: 1fr 1fr; } #tour.xoff .tbtns .ghost { grid-column: 1 / -1; order: 2; }
   #tour { position: fixed; inset: 0; z-index: 60; opacity: 0; transition: opacity .45s ease; pointer-events: none; }
   #tour .tblk, #tour .tbub { pointer-events: auto; } #tour .tblk { position: fixed; }
+  #tour .tspot.pulse::after { content: ''; position: absolute; inset: -2px; border-radius: 16px; border: 2px solid var(--accent); animation: tPulse 1.8s ease-out infinite; }
+  @keyframes tPulse { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.18); } }
   #tour.paused .tblk, #tour.paused .tspot, #tour.paused .tbub * { pointer-events: none !important; }
   #tour.paused .tbub { pointer-events: auto; cursor: pointer; padding: 6px 14px 6px 6px; align-items: center; }
   #tour.paused .tbub small, #tour.paused .tbub p, #tour.paused .tbtns { display: none; }
@@ -582,7 +584,8 @@ const T = {
       s1: 'Ahoj, já jsem tvůj průvodce. Tohle je název měsíce. Když ťukneš na „i“, vysvětlím ti, proč začíná jindy než běžný měsíc.',
       s2: 'Tímhle tlačítkem se kdykoli vrátíš na dnešek.', s3: 'Plán ukáže, co tě čeká v nejbližších dnech.', s4: 'Tady jsou úkoly, které si můžeš odškrtávat.',
       s5: 'Lupa najde událost, úkol, svátek nebo jméno.', s6: 'Plusem přidáš novou událost. Když ho podržíš, můžeš ji rovnou napsat větou, třeba „zubař 12. 12. ve 3“.',
-      s7: 'Když podržíš prst na dni, rovnou do něj zapíšeš událost. Podrženou událost pak můžeš přetáhnout na jiný den.',
+      s7: 'Ťuknutím na den otevřeš jeho rozpis. Když na dni podržíš prst, rovnou do něj zapíšeš událost a podrženou událost přetáhneš na jiný den.',
+      sHour: 'Tohle je rozpis dne. Stačí ťuknout na hodinu, třeba na 11:00, a událost se zapíše přesně tam.', tapOn: 'Ťukni kamkoli a pokračuj.',
       s8: 'V menu najdeš nastavení, svátky, převodník data a další možnosti.', sSeg: 'Tady přepínáš mezi kalendáři. Všechny tři ukazují stejné události, liší se jen datum.', s9: 'Přejeď prstem do strany a dostaneš se na další měsíc.',
       end: 'To je všechno. Mám ti i dál občas ukázat nějaký tip? Změnit to můžeš kdykoli v nastavení.' },
     hexT: (m, d) => `Proč ${m} začíná ${d}?`, hexP: (m, a, b) => `Měsíce kalendáře 13 × 28 mají vždy 28 dní, proto začínají jindy než běžné měsíce. ${m} trvá od ${a} do ${b} běžného kalendáře.`,
@@ -782,7 +785,8 @@ const T = {
       s1: 'Hi, I am your guide. This is the month name. Tap the “i” and I will explain why it starts on a different day than the standard month.',
       s2: 'This button always takes you back to today.', s3: 'Plan shows what is coming up in the next days.', s4: 'Here are your tasks to tick off.',
       s5: 'The magnifier finds an event, task, holiday or name.', s6: 'Add a new event with the plus. Hold it to simply type a sentence, like “dentist tomorrow at 3pm”.',
-      s7: 'Hold your finger on a day to add an event right there. Hold an event to drag it to another day.',
+      s7: 'Tap a day to open its schedule. Hold your finger on a day to add an event right there, and hold an event to drag it to another day.',
+      sHour: 'This is the day schedule. Just tap an hour, for example 11:00, and the event goes exactly there.', tapOn: 'Tap anywhere to continue.',
       s8: 'The menu has settings, holidays, the date converter and more.', sSeg: 'Switch between calendars here. All three show the same events, only the dates differ.', s9: 'Swipe sideways to move to the next month.',
       end: 'That is all. Should I keep showing you a tip now and then? You can change this anytime in settings.' },
     hexT: (m, d) => `Why does ${m} start on ${d}?`, hexP: (m, a, b) => `Months in the 13 × 28 calendar always have 28 days, so they start on different days than standard months. ${m} runs from ${a} to ${b} in the standard calendar.`,
@@ -1391,7 +1395,8 @@ function tourSteps() {
   const t = L().tour;
   return [
     { sel: 'header h1', t: t.s1 }, { sel: '.mseg', t: t.sSeg }, { sel: '.todaybtn', t: t.s2 }, { sel: '[data-act="goPlan"]', t: t.s3 }, { sel: '[data-act="goTasks"]', t: t.s4 },
-    { sel: '[data-act="search"]', t: t.s5 }, { sel: '#fab', t: t.s6 }, { sel: '#mgrid .cell.today', alt: '#mgrid .cell:not(.other)', t: t.s7 },
+    { sel: '[data-act="search"]', t: t.s5 }, { sel: '#fab', t: t.s6, show: true }, { sel: '#mgrid .cell.today', alt: '#mgrid .cell:not(.other)', t: t.s7, show: true },
+    { sel: '#hours [data-hour="11"]', t: t.sHour, show: true, day: true },
     { sel: '[data-act="menu"]', t: t.s8 }, { sel: '#mgrid', t: t.s9, swipe: true }, { end: true, t: t.end },
   ];
 }
@@ -1400,7 +1405,7 @@ function startTour() {
   if (view !== 'month') { view = 'month'; syncMonth(todayT); render(); }
   window.scrollTo(0, 0);
   const el = document.createElement('div'); el.id = 'tour'; el.setAttribute('role', 'dialog');
-  el.innerHTML = `<div class="tspot"></div><div class="tblk"></div><div class="tblk"></div><div class="tblk"></div><div class="tblk"></div><div class="tbub"><svg class="tfig" viewBox="0 0 80 140" aria-hidden="true"><use href="#benHappy"/></svg><div class="ttx"><small></small><p></p><em class="ttry"></em><div class="tbtns"></div></div></div>`;
+  el.innerHTML = `<div class="tspot"></div><div class="tblk"></div><div class="tblk"></div><div class="tblk"></div><div class="tblk"></div><div class="tblk thole"></div><div class="tbub"><svg class="tfig" viewBox="0 0 80 140" aria-hidden="true"><use href="#benHappy"/></svg><div class="ttx"><small></small><p></p><em class="ttry"></em><div class="tbtns"></div></div></div>`;
   document.body.appendChild(el);
   const key = e => { if (!tour || tour.paused) return; e.stopImmediatePropagation(); const k = e.key, st = tourSteps()[tour.i];
     if (k === 'Escape') { e.preventDefault(); return st.end ? endTour(false) : tourGo(tourSteps().length - 1); }
@@ -1426,6 +1431,11 @@ function startTour() {
 }
 function tourGo(i) {
   const steps = tourSteps(), t = L().tour, el = tour.el, spot = el.querySelector('.tspot'), bub = el.querySelector('.tbub');
+  // každý krok má svůj pohled: krok s hodinami otevře dnešní den, ostatní jsou v měsíci
+  const want = steps[i] && steps[i].day ? 'day' : 'month';
+  if (want === 'day' && (view !== 'day' || selected !== todayT)) { view = 'day'; selected = todayT; render(); }
+  if (want === 'month' && view !== 'month') { view = 'month'; syncMonth(todayT); render(); window.scrollTo(0, 0); }
+  if (want === 'day') { const hs = $('hours'), row = hs && hs.querySelector('[data-hour="11"]'); if (row) hs.scrollTop = row.offsetTop - 6; }
   let s = steps[i], target = null;
   const limit = innerHeight - 92 - (bub.offsetHeight || 190) - 12; // spodní hrana volného místa nad bublinou
   while (s && !s.end) {
@@ -1439,7 +1449,7 @@ function tourGo(i) {
   el.querySelector('.tbtns').innerHTML = s.end
     ? `<button class="ghost" data-tour="no">${t.no}</button><button class="primary" data-tour="yes">${t.yes}</button>`
     : `<button class="ghost" data-tour="skip">${t.skip}</button><button class="primary" data-tour="next">${t.next}</button>`;
-  el.querySelector('.ttry').textContent = s.end ? '' : t.tryIt;
+  el.querySelector('.ttry').textContent = s.end ? '' : s.show ? t.tapOn : t.tryIt;
   const W = innerWidth, H = innerHeight;
   let hole = { l: W / 2, t: H / 2, w: 0, h: 0 };
   if (s.end || !target) {
@@ -1454,7 +1464,10 @@ function tourGo(i) {
     if (s.swipe && target.animate) setTimeout(() => target.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-38px)', offset: .45 }, { transform: 'translateX(0)' }], { duration: 1600, easing: 'cubic-bezier(.45,0,.25,1)' }), 500);
   }
   tour.hole = s.end ? null : hole;
-  const [b1, b2, b3, b4] = el.querySelectorAll('.tblk'); // zbytek obrazovky je zablokovaný, funguje jen zvýrazněné místo
+  const [b1, b2, b3, b4, b5] = el.querySelectorAll('.tblk');
+  // ukázkový krok: zvýrazněné místo jen pulzuje, ťuknutí na něj posune průvodce dál a nic neotevře
+  Object.assign(b5.style, s.show ? { left: hole.l + 'px', top: hole.t + 'px', width: hole.w + 'px', height: hole.h + 'px' } : { left: 0, top: 0, width: 0, height: 0 });
+  spot.classList.toggle('pulse', !!s.show); // zbytek obrazovky je zablokovaný, funguje jen zvýrazněné místo
   Object.assign(b1.style, { left: 0, top: 0, width: W + 'px', height: hole.t + 'px' });
   Object.assign(b2.style, { left: 0, top: hole.t + hole.h + 'px', width: W + 'px', height: Math.max(0, H - hole.t - hole.h) + 'px' });
   Object.assign(b3.style, { left: 0, top: hole.t + 'px', width: hole.l + 'px', height: hole.h + 'px' });

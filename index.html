@@ -83,7 +83,7 @@
   .cell.hol .num { color: var(--today); }
   :root { --fs: 1; }
   .num { font-weight: 650; font-size: calc(15px * var(--fs)); line-height: 1.2; text-align: center; }
-  .greg { font-size: calc(10px * var(--fs)); color: var(--muted); text-align: center; line-height: 1.1; }
+  .greg { font-size: calc(10px * var(--fs)); color: var(--muted); text-align: center; line-height: 1.1; } .greg.dim { opacity: .6; }
   .chip { font-size: calc(11px * var(--fs)); line-height: 1.3; padding: 1px 4px; border-radius: 5px; background: var(--chip); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 1px; }
   .chip.task { background: var(--chip-task); }
   .chip .svgi { display: inline-block; vertical-align: -2px; margin-right: 2px; }
@@ -1203,7 +1203,7 @@ function cellHtml({ t, inMonth }, big) {
     peopleOn(t).map(p => `<div class="chip ${p.type}" title="${esc(p.type === 'nd' ? l.ndChip(p.label) : l.bdChip(p.label))}">${ico(p.type === 'bd' ? 'cake' : 'flower', 12)}${esc(p.label)}</div>`),
     evs.map(e => `<div class="chip ${e.kind === 'task' ? 'task' : ''} ${e.color ? 'c' : ''} ${isDone(e, t) ? 'done' : ''}" data-mev="${e.id}"${e.color ? ` style="--c:${e.color}"` : ''}>${esc(e.title)}</div>`));
   const more = items.length > max ? `<div class="more">+${items.length - max}</div>` : '';
-  const g = mode === 'greg' ? (showGreg ? `<div class="greg">${esc(short13(t))}</div>` : '')
+  const g = mode === 'greg' ? (showGreg ? `<div class="greg dim">${esc(short13(t))}</div>` : '')
     : (c.out && !big ? `<div class="greg">${esc(outName(c.out))}</div>` : '') + (showGreg ? `<div class="greg">${gregShort(t)}</div>` : '');
   return `<div class="${cls}" data-day="${t}"><div class="num"><span>${esc(num)}</span></div>${g}${items.slice(0, max).join('')}${more}</div>`;
 }
@@ -1374,7 +1374,7 @@ function openQuick(prefill = '') {
     events.push(ev2); store.set('hintDayDone', true); save(); closeSheet();
     if (view === 'month') syncMonth(r.date); else if (view === 'day') selected = r.date;
     render(); buzz();
-    toast(q.saved(`${r.title} · ${dateMain(r.date)}${r.time ? ' ' + r.time : ''}`), l.undo, () => { const i = events.indexOf(ev2); if (i >= 0) events.splice(i, 1); save(); render(); });
+    toast(q.saved(`${r.title} · ${dayTitle(r.date)}${r.time ? ' ' + r.time : ''}`), l.undo, () => { const i = events.indexOf(ev2); if (i >= 0) events.splice(i, 1); save(); render(); });
   };
   upd(); setTimeout(() => { inp.focus(); const n = inp.value.length; inp.setSelectionRange(n, n); }, 320);
 }
@@ -1661,9 +1661,9 @@ function renderPlan() {
 const HOUR_PX = 56;
 function dayTitle(t) {
   const l = L(), c = to13(t), d = new Date(t), wd = i => l.wdS[i].toLowerCase();
-  if (mode === 'greg') return lang === 'cs' ? `${wd(realWd(t))} ${d.getUTCDate()}. ${l.gregGen[d.getUTCMonth()]}` : `${l.wdS[realWd(t)]} ${d.getUTCDate()} ${l.gregGen[d.getUTCMonth()]}`;
+  if (mode === 'greg') return lang === 'cs' ? `${wd(realWd(t))} ${d.getUTCDate()}. ${d.getUTCMonth() + 1}.` : `${l.wdS[realWd(t)]} ${d.getUTCDate()}/${d.getUTCMonth() + 1}`; // krátké, aby se vešlo do hlavičky
   if (c.out) return outName(c.out);
-  return `${lang === 'cs' ? wd(wdOf(t)) : l.wdS[wdOf(t)]} ${dateText13(t, false).replace(/\s\d{4}$/, '')}`;
+  return `${lang === 'cs' ? wd(wdOf(t)) : l.wdS[wdOf(t)]} ${short13(t)}`;
 }
 function daySub(t) {
   const y = yearOf(t);
@@ -2486,7 +2486,8 @@ function renderTasksPage() {
     <div class="help" style="padding:0 16px 8px">${l.vibExplain}</div>
     <div class="dsec">${l.secData}</div>
     <button class="ditem" data-act="backup"><span class="ic">${ico('save')}</span>${l.backup}</button>
-    <div class="help" style="padding:0 16px 8px">${l.backupNote}</div>`;
+    <div class="help" style="padding:0 16px 8px">${l.backupNote}</div>
+    <div class="help" style="padding:14px 16px 4px">${l.foot}</div>`;
 }
 function renderDonePage() {
   const l = L();
@@ -2918,7 +2919,7 @@ $('onb').addEventListener('touchend', e => {
   else if (dx > 0 && onbStep > 0) { onbStep--; renderOnb('r'); }
 }, { passive: true });
 function applyFs() { document.documentElement.style.setProperty('--fs', fs); }
-function applyLang() { document.documentElement.lang = lang; document.title = L().title; $('footNote').textContent = L().foot; }
+function applyLang() { document.documentElement.lang = lang; document.title = L().title; $('footNote').textContent = ''; $('footNote').hidden = true; }
 function fitMonth() {
   const g = $('mgrid'); if (!g) return;
   const rows = Math.ceil(g.querySelectorAll(':scope > .cell').length / 7) || 6;

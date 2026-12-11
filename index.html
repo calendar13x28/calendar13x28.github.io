@@ -366,6 +366,7 @@
   .qex button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 13.5px; color: var(--ink); }
   .qmore { align-self: flex-start; color: var(--accent); padding-left: 0; } .qswitch { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); margin-left: auto; margin-right: 6px; font-size: 14px; }
   #fab { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; transition: transform .25s ease; } #fab.hold { transform: scale(1.12); }
+  .abmode { padding-bottom: 6px; } .abmode b { font-size: 15px; } .abmode p { margin: 2px 0 6px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
   .hint { background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 8px 12px; font-size: 14px; margin: 0 4px 10px; }
   .plan { display: grid; gap: 14px; margin: 0 4px; }
   .pday h3 { font-size: 15px; margin: 0 0 6px; cursor: pointer; display: flex; gap: 8px; align-items: baseline; }
@@ -519,6 +520,8 @@
 <script>
 {
 // =============== Nastavení zpětné vazby ===============
+// anketa z komiksu: hlas se potichu odešle do Google formuláře; ENTRY je identifikátor otázky z předvyplněného odkazu (entry.123…)
+const POLL_FORM = { action: 'https://docs.google.com/forms/d/e/1FAIpQLSdiaDs59krUC6AMERkvw2ODc370ZiHMQRB8J-QGTi0fDr6NTA/formResponse', entry: '' };
 const FEEDBACK_FORM_URL = 'https://forms.gle/5o624XnNPANerpLn8'; // sem patří odkaz na Google Formulář se zpětnou vazbou
 // Jmeniny: knihovna namedays-cs (Roman Ožana, licence MIT)
 const NAMEDAYS = {"01-02":"Karina","01-03":["Radmila","Radomil"],"01-04":"Diana","01-05":"Dalimil","01-06":["Kašpar","Melichar","Baltazar"],"01-07":"Vilma","01-08":"Čestmír","01-09":["Vladan","Valtr"],"01-10":"Břetislav","01-11":"Bohdana","01-12":"Pravoslav","01-13":"Edita","01-14":"Radovan","01-15":"Alice","01-16":"Ctirad","01-17":"Drahoslav","01-18":["Vladislav","Vladislava"],"01-19":"Doubravka","01-20":["Ilona","Sebastián"],"01-21":"Běla","01-22":["Slavomír","Slavomíra"],"01-23":"Zdeněk","01-24":"Milena","01-25":"Miloš","01-26":"Zora","01-27":"Ingrid","01-28":"Otýlie","01-29":"Zdislava","01-30":["Robin","Erna"],"01-31":["Marika","Spytihněv"],"02-01":"Hynek","02-02":["Nela","Hromnice"],"02-03":"Blažej","02-04":"Jarmila","02-05":"Dobromila","02-06":"Vanda","02-07":"Veronika","02-08":"Milada","02-09":"Apolena","02-10":"Mojmír","02-11":"Božena","02-12":["Slavěna","Slávka"],"02-13":["Věnceslav","Věnceslava"],"02-14":["Valentýn","Valentýna"],"02-15":"Jiřina","02-16":"Ljuba","02-17":"Miloslava","02-18":"Gizela","02-19":"Patrik","02-20":"Oldřich","02-21":["Lenka","Eleonora"],"02-22":"Petr","02-23":"Svatopluk","02-24":["Matěj","Matyáš"],"02-25":"Liliana","02-26":"Dorota","02-27":"Alexandr","02-28":"Lumír","02-29":"Horymír","03-01":["Bedřich","Bedřiška"],"03-02":"Anežka","03-03":["Kamil","Kunhuta"],"03-04":"Stela","03-05":"Kazimír","03-06":"Miroslav","03-07":"Tomáš","03-08":["Gabriela","Zoltán"],"03-09":"Františka","03-10":"Viktorie","03-11":"Anděla","03-12":"Řehoř","03-13":"Růžena","03-14":["Rút","Matylda"],"03-15":"Ida","03-16":["Elena","Herbert"],"03-17":["Vlastimil","Vlastimila"],"03-18":"Eduard","03-19":["Josef","Josefa"],"03-20":"Světlana","03-21":"Radek","03-22":["Leona","Leontina","Lea"],"03-23":"Ivona","03-24":"Gabriel","03-25":"Marián","03-26":"Emanuel","03-27":"Dita","03-28":"Soňa","03-29":"Taťána","03-30":["Arnošt","Ernest"],"03-31":"Kvido","04-01":"Hugo","04-02":"Erika","04-03":"Richard","04-04":"Ivana","04-05":["Miroslava","Mirka"],"04-06":["Vendula","Venuše"],"04-07":["Heřman","Hermína"],"04-08":"Ema","04-09":"Dušan","04-10":"Darja","04-11":"Izabela","04-12":"Julius","04-13":"Aleš","04-14":"Vincenc","04-15":"Anastázie","04-16":["Irena","Bernadeta"],"04-17":"Rudolf","04-18":"Valérie","04-19":"Rostislav","04-20":"Marcela","04-21":"Alexandra","04-22":"Evženie","04-23":"Vojtěch","04-24":"Jiří","04-25":"Marek","04-26":"Oto","04-27":"Jaroslav","04-28":"Vlastislav","04-29":"Robert","04-30":"Blahoslav","05-02":"Zikmund","05-03":["Alexej","Alex"],"05-04":"Květoslav","05-05":"Klaudie","05-06":"Radoslav","05-07":"Stanislav","05-09":"Ctibor","05-10":"Blažena","05-11":"Svatava","05-12":"Pankrác","05-13":"Servác","05-14":"Bonifác","05-15":["Žofie","Sofie"],"05-16":"Přemysl","05-17":"Aneta","05-18":"Nataša","05-19":"Ivo","05-20":"Zbyšek","05-21":"Monika","05-22":"Emil","05-23":["Vladimír","Vladimíra"],"05-24":["Jana","Vanesa"],"05-25":"Viola","05-26":"Filip","05-27":"Valdemar","05-28":"Vilém","05-29":["Maxmilián","Maxim"],"05-30":"Ferdinand","05-31":"Kamila","06-01":"Laura","06-02":"Jarmil","06-03":["Tamara","Kevin"],"06-04":"Dalibor","06-05":["Dobroslav","Dobroslava"],"06-06":"Norbert","06-07":["Iveta","Slavoj"],"06-08":"Medard","06-09":"Stanislava","06-10":["Gita","Margita"],"06-11":"Bruno","06-12":"Antonie","06-13":"Antonín","06-14":["Roland","Herta"],"06-15":"Vít","06-16":"Zbyněk","06-17":"Adolf","06-18":["Milan","Milana"],"06-19":["Leoš","Leo"],"06-20":["Květa","Květuše"],"06-21":["Alois","Aloisie"],"06-22":"Pavla","06-23":"Zdeňka","06-24":"Jan","06-25":"Ivan","06-26":["Adriana","Adrian"],"06-27":["Ladislav","Ladislava"],"06-28":"Lubomír","06-29":["Petr","Pavel"],"06-30":"Šárka","07-01":"Jaroslava","07-02":"Patricie","07-03":["Radomír","Radomíra"],"07-04":"Prokop","07-05":["Cyril","Metoděj"],"07-07":"Bohuslava","07-08":"Nora","07-09":["Drahoslava","Drahuše"],"07-10":["Libuše","Amálie"],"07-11":["Olga","Helga"],"07-12":"Bořek","07-13":"Markéta","07-14":"Karolína","07-15":"Jindřich","07-16":"Luboš","07-17":"Martina","07-18":["Drahomíra","Drahomír"],"07-19":"Čeněk","07-20":"Ilja","07-21":["Vítězslav","Vítězslava"],"07-22":["Magdaléna","Magda"],"07-23":"Libor","07-24":"Kristýna","07-25":"Jakub","07-26":["Anna","Anita"],"07-27":"Věroslav","07-28":["Viktor","Alina"],"07-29":"Marta","07-30":"Bořivoj","07-31":"Ignác","08-01":"Oskar","08-02":"Gustav","08-03":"Miluše","08-04":["Dominik","Dominika"],"08-05":"Kristián","08-06":"Oldřiška","08-07":"Lada","08-08":"Soběslav","08-09":"Roman","08-10":"Vavřinec","08-11":"Zuzana","08-12":"Klára","08-13":"Alena","08-14":"Alan","08-15":"Hana","08-16":"Jáchym","08-17":"Petra","08-18":["Helena","Jelena"],"08-19":"Ludvík","08-20":"Bernard","08-21":"Johana","08-22":"Bohuslav","08-23":"Sandra","08-24":"Bartoloměj","08-25":"Radim","08-26":"Luděk","08-27":"Otakar","08-28":"Augustýn","08-29":"Evelína","08-30":"Vladěna","08-31":"Pavlína","09-01":["Linda","Samuel"],"09-02":"Adéla","09-03":["Bronislav","Bronislava"],"09-04":["Jindřiška","Rozálie"],"09-05":"Boris","09-06":"Boleslav","09-07":"Regína","09-08":"Mariana","09-09":"Daniela","09-10":"Irma","09-11":["Denisa","Denis"],"09-12":"Marie","09-13":"Lubor","09-14":"Radka","09-15":"Jolana","09-16":["Ludmila","Lidmila"],"09-17":["Naděžda","Naďa"],"09-18":"Kryštof","09-19":"Zita","09-20":"Oleg","09-21":"Matouš","09-22":"Darina","09-23":"Berta","09-24":["Jaromír","Jaromíra"],"09-25":["Zlata","Zlatuše"],"09-26":"Andrea","09-27":"Jonáš","09-28":["Václav","Václava"],"09-29":["Michal","Michael"],"09-30":["Jeroným","Ráchel"],"10-01":"Igor","10-02":["Olívie","Oliver"],"10-03":"Bohumil","10-04":"František","10-05":"Eliška","10-06":"Hanuš","10-07":"Justýna","10-08":"Věra","10-09":["Štefan","Sára"],"10-10":"Marina","10-11":"Andrej","10-12":"Marcel","10-13":"Renáta","10-14":"Agáta","10-15":["Tereza","Terezie"],"10-16":["Havel","Galina"],"10-17":"Hedvika","10-18":"Lukáš","10-19":["Michaela","Michala"],"10-20":"Vendelín","10-21":"Brigita","10-22":"Sabina","10-23":"Teodor","10-24":"Nina","10-25":"Beáta","10-26":"Erik","10-27":["Šarlota","Zoe"],"10-28":["Jidáš","Alfréd"],"10-29":["Silvie","Sylva"],"10-30":"Tadeáš","10-31":"Štěpánka","11-01":"Felix","11-02":"Tobiáš","11-03":"Hubert","11-04":["Karel","Karla"],"11-05":"Miriam","11-06":["Liběna","Leonard"],"11-07":"Saskie","11-08":["Bohumír","Bohumíra"],"11-09":"Bohdan","11-10":"Evžen","11-11":"Martin","11-12":"Benedikt","11-13":"Tibor","11-14":"Sáva","11-15":"Leopold","11-16":"Otmar","11-17":["Mahulena","Gertruda"],"11-18":"Romana","11-19":"Alžběta","11-20":"Nikola","11-21":"Albert","11-22":"Cecílie","11-23":"Klement","11-24":"Emílie","11-25":"Kateřina","11-26":"Artur","11-27":"Xenie","11-28":"René","11-29":"Zina","11-30":"Ondřej","12-01":"Iva","12-02":"Blanka","12-03":"Svatoslav","12-04":"Barbora","12-05":"Jitka","12-06":"Mikuláš","12-07":["Ambrož","Benjamín"],"12-08":"Květoslava","12-09":"Vratislav","12-10":"Julie","12-11":["Dana","Danuše"],"12-12":"Simona","12-13":"Lucie","12-14":"Lýdie","12-15":["Radana","Radan"],"12-16":"Albína","12-17":"Daniel","12-18":"Miloslav","12-19":"Ester","12-20":"Dagmar","12-21":"Natálie","12-22":"Šimon","12-23":"Vlasta","12-24":["Adam","Eva"],"12-26":"Štěpán","12-27":"Žaneta","12-28":"Bohumila","12-29":"Judita","12-30":"David","12-31":"Silvestr"};
@@ -549,6 +552,7 @@ const T = {
     m7: '7. měsíc', m7gen: '7. měsíce', monthN: n => `${n}. měsíc`, out1: 'Přestupný den', out2: 'Druhý přestupný den', outBoth: 'Přestupný víkend', out1s: 'PD', out2s: 'DPD', outBothS: 'PV',
     today: 'Dnes', month: 'Měsíc', day: 'Den', menu: 'Menu', prev: 'Předchozí', next: 'Další',
     title: 'Kalendář 13 × 28', notSigned: 'Nepřihlášeno', notSignedSub: 'Napojení na Google Kalendář připravujeme',
+    secAbout: 'O aplikaci', aboutT: 'O kalendáři 13 × 28', aboutMore: 'Víc o kalendáři',
     secView: 'Zobrazení', secType: 'Typ kalendáře', dateSettings: 'Zobrazení data', dateShow: 'Jak data zobrazovat', dateInput: 'Zadávání data', datePickOpt: 'Vybírat datum 13 × 28 v malém kalendáři', daysSettings: 'Svátky a výročí', daysOn: n => n === 3 ? 'vše zapnuto' : n === 0 ? 'vypnuto' : `${n} ze 3`, back: 'Zpět', peopleEdit: 'Hlídaná jména a narozeniny', daysShow: 'Co zobrazovat v kalendáři', daysPeople: 'Jmeniny a narozeniny', secCal: 'Kalendář', secDays: 'Svátky a výročí', secTasks: 'Úkoly', secLook: 'Vzhled a jazyk', secGeneral: 'Obecné', lookSettings: 'Vzhled', lookExtra: 'Na obrazovce', secHelp: 'Nápověda a kontakt', secType: 'Typ kalendáře', secSettings: 'Nastavení', secTools: 'Nástroje',
     reform: 'Reformní', ideal: 'Ideální', modeName: { greg: 'Běžný', reform: 'Reformní', ideal: 'Ideální' },
     gregNom: ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'],
@@ -560,6 +564,7 @@ const T = {
     rGMonthly: d => `Každý měsíc podle běžného data (${d}.)`, rGYearly: d => `Každý rok podle běžného data (${d})`,
     duration: 'Trvání', dayN: n => n === 1 ? '1 den' : n < 5 ? `${n} dny` : `${n} dní`, untilL: 'do', dayOfSpan: (k, n) => `den ${k} z ${n}`,
     remind: 'Připomenout', rmNone: 'Nepřipomínat', rmAt: 'V čase události', rmMin: m => m < 60 ? `${m} minut předem` : m === 60 ? '1 hodinu předem' : '1 den předem',
+    rmCustom: 'Vlastní…', rmCount: 'Kolik', rmUnit: 'předem', rmUnits: ['minut', 'hodin', 'dní', 'týdnů'],
     rmAllAt: 'V den události v 9:00', rmAllDay: 'Den předem v 9:00', rmNote: 'Zatím se připomínka ukáže, jen když je aplikace otevřená. Do telefonu ji po napojení pošle Google Kalendář.',
     reminderNow: 'Připomínka',
     copyTerm: 'Zkopírovat termín v běžném datu', copied: 'Termín je ve schránce.', copyFail: 'Kopírování se nepovedlo, text je níže, označ ho a zkopíruj ručně.',
@@ -751,6 +756,7 @@ const T = {
     m7: 'Month 7', m7gen: 'Month 7', monthN: n => `Month ${n}`, out1: 'Leap Day', out2: 'Second Leap Day', outBoth: 'Leap Weekend', out1s: 'LD', out2s: 'SLD', outBothS: 'LW',
     today: 'Today', month: 'Month', day: 'Day', menu: 'Menu', prev: 'Previous', next: 'Next',
     title: '13 × 28 Calendar', notSigned: 'Not signed in', notSignedSub: 'Google Calendar connection coming soon',
+    secAbout: 'About', aboutT: 'About the 13 × 28 calendar', aboutMore: 'More about the calendar',
     secView: 'View', secType: 'Calendar type', dateSettings: 'Date display', dateShow: 'How dates are shown', dateInput: 'Entering dates', datePickOpt: 'Pick 13 × 28 dates in a mini calendar', daysSettings: 'Holidays and anniversaries', daysOn: n => n === 3 ? 'all on' : n === 0 ? 'off' : `${n} of 3`, back: 'Back', peopleEdit: 'Watched names and birthdays', daysShow: 'Show in calendar', daysPeople: 'Name days and birthdays', secCal: 'Calendar', secDays: 'Holidays and anniversaries', secTasks: 'Tasks', secLook: 'Appearance and language', secGeneral: 'General', lookSettings: 'Appearance', lookExtra: 'On screen', secHelp: 'Help and contact', secType: 'Calendar type', secSettings: 'Settings', secTools: 'Tools',
     reform: 'Reform', ideal: 'Ideal', modeName: { greg: 'Standard', reform: 'Reform', ideal: 'Ideal' },
     gregNom: ['January','February','March','April','May','June','July','August','September','October','November','December'],
@@ -761,6 +767,7 @@ const T = {
     rGMonthly: d => `Every month by standard date (${d})`, rGYearly: d => `Every year by standard date (${d})`,
     duration: 'Duration', dayN: n => n === 1 ? '1 day' : `${n} days`, untilL: 'until', dayOfSpan: (k, n) => `day ${k} of ${n}`,
     remind: 'Reminder', rmNone: 'No reminder', rmAt: 'At time of event', rmMin: m => m < 60 ? `${m} minutes before` : m === 60 ? '1 hour before' : '1 day before',
+    rmCustom: 'Custom…', rmCount: 'How many', rmUnit: 'before', rmUnits: ['minutes', 'hours', 'days', 'weeks'],
     rmAllAt: 'On the day at 9:00', rmAllDay: 'Day before at 9:00', rmNote: 'For now the reminder shows only while the app is open. After connecting Google, Google Calendar will send it to your phone.',
     reminderNow: 'Reminder',
     copyTerm: 'Copy date in standard calendar', copied: 'Date copied to clipboard.', copyFail: 'Copying failed, the text is below, select and copy it manually.',
@@ -1284,6 +1291,14 @@ function quickParse(text, today, mode) {
   take(new RegExp(`\\b(?:v|ve|o|at)\\s+(${NUMW})\\b`, 'g'), m => { time = [num(m[1]), 0]; found.time = true; });
   take(/\b(\d{1,2})[:](\d{2})\b/g, m => { if (+m[1] > 23 || +m[2] > 59) return false; time = [+m[1], +m[2]]; found.time = true; });
   take(/\b(\d{1,2})\s*(am|pm)\b/g, m => { time = [+m[1], 0]; ampm = m[2]; found.time = true; });
+  // datum v kalendáři 13 × 28: „10. XIII“ (římské číslo měsíce) nebo „12. 12. 13×28“; jinak se datum čte v běžném kalendáři
+  let is13 = false;
+  take(/\b13\s*[x×]\s*28\b/g, () => { is13 = true; });
+  const ROM = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12, XIII: 13 };
+  const at13 = (d, m, y) => { if (d < 1 || d > 28 || m < 1 || m > 13 || typeof from13 !== 'function') return null; const cy = y || to13(today).year; let t = from13(cy, m, d); if (!y && t < today) t = from13(cy + 1, m, d); return t; };
+  { const re = /\b(\d{1,2})\s*\.\s*(XIII|XII|XI|IX|X|VIII|VII|VI|IV|V|III|II|I)\b(?:\s*(\d{4}))?/g; let m; // římské číslo musí být velkými písmeny, „v“ je předložka
+    while ((m = re.exec(src))) { const a = m.index, b = a + m[0].length; if (used.slice(a, b).some(Boolean)) continue; const t = at13(+m[1], ROM[m[2]], m[3] && +m[3]); if (t == null) continue; date = t; found.date = true; for (let i = a; i < b; i++) used[i] = true; break; } }
+  if (is13 && !found.date) take(/\b(\d{1,2})\s*[./]\s*(\d{1,2})\s*\.?(?:\s*(\d{4}))?(?!\s*[:.]\s*\d)/g, m => { const t = at13(+m[1], +m[2], m[3] && +m[3]); if (t == null) return false; date = t; found.date = true; });
   // datum „12. 12.“, „12.12.2027“, „12/12“
   take(/\b(\d{1,2})\s*[./]\s*(\d{1,2})\s*\.?(?:\s*(\d{4}))?(?!\s*[:.]\s*\d)/g, m => { const d = +m[1], mo = +m[2]; if (d < 1 || d > 31 || mo < 1 || mo > 12) return false; const t = future(mo, d, m[3] && +m[3]); if (t == null) return false; date = t; found.date = true; });
   // „12. prosince“, „12 prosince 2027“, „december 12“
@@ -1726,14 +1741,14 @@ function termText(e) {
 let fired = store.get('fired', []);
 function checkReminders() {
   const nowMs = Date.now(), base = new Date(); base.setHours(0, 0, 0, 0);
-  for (let i = -1; i <= 2; i++) {
+  for (let i = -1; i <= 36; i++) { // hlídá i připomenutí nastavená několik týdnů předem
     const loc = new Date(base); loc.setDate(base.getDate() + i);
     const t = Date.UTC(loc.getFullYear(), loc.getMonth(), loc.getDate());
     for (const e of events) {
       if (e.remind === '' || e.remind == null || !e.date || !occursStart(e, t)) continue;
       const [h, m] = (e.time || '09:00').split(':').map(Number);
       const start = new Date(loc.getFullYear(), loc.getMonth(), loc.getDate(), h, m).getTime();
-      const trig = start - (e.time ? e.remind : (e.remind ? 1440 : 0)) * 60000;
+      const trig = start - (+e.remind || 0) * 60000; // celodenní události se počítají od 9:00
       const key = `${e.id}|${iso(t)}|${e.remind}`;
       if (nowMs >= trig && nowMs < start + 3600000 && !fired.includes(key)) {
         fired.push(key); fired = fired.slice(-300); store.set('fired', fired);
@@ -1945,6 +1960,8 @@ function openEvent(seed, existing) {
             <label class="f">${l.repeat}<select name="repeat">${repOpts(curRep, t)}</select></label>
             <details class="help"><summary>${l.repHelpT}</summary>${l.repHelp.map(p => `<p>${p}</p>`).join('')}</details>
             <label class="f">${l.remind}<select name="remind"></select></label>
+            <div class="row" id="rmCustom" hidden><label class="f">${l.rmCount}<input name="rmN" type="number" min="1" max="999" inputmode="numeric" value="1"></label>
+              <label class="f">${l.rmUnit}<select name="rmU"></select></label></div>
             <div class="help" id="rmNote" ${e.remind != null && e.remind !== '' ? '' : 'hidden'}>${l.rmNote}</div>
           </div>
           <div class="f" style="font-size:12px;color:var(--muted)">${l.color}</div>
@@ -1969,15 +1986,24 @@ function openEvent(seed, existing) {
     const tt = read(), n = +f.days.value;
     $('untilMsg').textContent = tt != null && f.allday.checked && n > 1 ? `${l.untilL} ${dateMain(tt + (n - 1) * DAY)}${showGreg ? ` · ${subShort(tt + (n - 1) * DAY)}` : ''}` : '';
   };
+  // připomenutí: pevné volby a „Vlastní…“ s libovolným počtem minut, hodin, dní nebo týdnů předem
+  const UNITS = [[1, l.rmUnits[0]], [60, l.rmUnits[1]], [1440, l.rmUnits[2]], [10080, l.rmUnits[3]]];
   const fillRemind = () => {
-    const cur = f.remind.value !== undefined && f.remind.options.length ? f.remind.value : (e.remind ?? '');
+    const cur = f.remind.options.length ? (f.remind.value === 'custom' ? 'custom' : f.remind.value) : (e.remind ?? '');
     const opts = f.allday.checked ? [['', l.rmNone], ['0', l.rmAllAt], ['1440', l.rmAllDay]] : [['', l.rmNone], ['0', l.rmAt], ['10', l.rmMin(10)], ['30', l.rmMin(30)], ['60', l.rmMin(60)], ['1440', l.rmMin(1440)]];
-    f.remind.innerHTML = opts.map(([v, n]) => `<option value="${v}" ${String(cur) === v ? 'selected' : ''}>${n}</option>`).join('');
+    const isCustom = cur === 'custom' || (cur !== '' && cur != null && !opts.some(([v]) => v === String(cur)));
+    f.remind.innerHTML = [...opts, ['custom', l.rmCustom]].map(([v, n]) => `<option value="${v}" ${(isCustom ? v === 'custom' : String(cur) === v) ? 'selected' : ''}>${n}</option>`).join('');
+    const units = f.allday.checked ? UNITS.slice(2) : UNITS;
+    const selU = f.rmU.value ? +f.rmU.value : 0;
+    f.rmU.innerHTML = units.map(([m, n]) => `<option value="${m}">${n}</option>`).join('');
+    if (isCustom && cur !== 'custom' && !f.rmU.dataset.init) { const v = +cur, u = [...units].reverse().find(([m]) => v % m === 0 && v >= m) || units[0]; f.rmU.value = u[0]; f.rmN.value = Math.max(1, Math.round(v / u[0])); f.rmU.dataset.init = 1; }
+    else if (units.some(([m]) => m === selU)) f.rmU.value = selU;
+    $('rmCustom').hidden = !isCustom;
   };
   const read = bindDateFields(f, tt => { showWhen(tt); updUntil(); });
   showWhen(read()); fillRemind(); updUntil();
   f.days.onchange = updUntil;
-  f.remind.onchange = () => { $('rmNote').hidden = f.remind.value === ''; };
+  f.remind.onchange = () => { $('rmNote').hidden = f.remind.value === ''; $('rmCustom').hidden = f.remind.value !== 'custom'; };
   if (existing && e.date) $('copyT').onclick = async () => {
     const txt = termText(existing), m = $('copyMsg');
     try { await navigator.clipboard.writeText(txt); m.className = 'msg ok'; m.textContent = `${l.copied} ${txt}`; }
@@ -2017,7 +2043,7 @@ function openEvent(seed, existing) {
     const data = { title, kind, color, note: f.note.value.trim(), date: iso(tt), repeat,
       weekBasis: repeat === 'weekly' ? mode : undefined,
       time: f.allday.checked ? '' : f.time.value, end: f.allday.checked ? '' : f.end.value,
-      days: f.allday.checked ? +f.days.value : 1, remind: f.remind.value === '' ? '' : +f.remind.value };
+      days: f.allday.checked ? +f.days.value : 1, remind: f.remind.value === '' ? '' : f.remind.value === 'custom' ? Math.max(1, Math.round(+f.rmN.value || 1)) * +f.rmU.value : +f.remind.value };
     if (data.remind !== '' && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission().catch(() => {}); } catch (err) {} }
     if (noDate) Object.assign(data, { date: '', time: '', end: '' });
     if (f.done) { data.done = f.done.checked; data.doneAt = f.done.checked ? (existing && existing.done && existing.doneAt) || Date.now() : null; }
@@ -2303,6 +2329,8 @@ async function comicVote(v) {
     pop.innerHTML = `<div class="rbpopc" role="dialog"><div class="cthxi">${ico('heart', 40)}</div><p>${v === 'ideal' ? C.thxIdeal : C.thxGreg}</p><button class="primary" data-rbpopx>${C.thxOk}</button></div>`;
     $('rbv').appendChild(pop); requestAnimationFrame(() => pop.classList.add('on'));
     pop.onclick = e => { if (e.target === pop || e.target.closest('[data-rbpopx]')) { pop.classList.remove('on'); setTimeout(() => pop.remove(), 380); } }; }
+  if (POLL_FORM.entry && !store.get('voteSent', false)) { // každý telefon pošle hlas jen jednou
+    try { await fetch(POLL_FORM.action, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [POLL_FORM.entry]: v === 'ideal' ? L().comic.voteIdeal : L().comic.voteGreg }) }); store.set('voteSent', true); } catch (e) {} }
   if (!comicDb) return;
   try { const u = await claude.use('user'); const id = u && (await u.id()); if (id) await comicDb.doc('votes/' + id).set({ v }); } catch (e) {}
 }
@@ -2511,6 +2539,19 @@ function renderLookPage() {
     <div class="dsec">${l.lookExtra}</div>
     <label class="dtoggle"><span>${l.optToday}</span><input type="checkbox" class="tgl" data-opt="showToday" ${showToday ? 'checked' : ''}></label>`;
 }
+// podstránka „O kalendáři 13 × 28“: vysvětlení tří kalendářů, úvod, výhody a komiks
+function renderAboutPage() {
+  const l = L();
+  $('drawer').innerHTML = `
+    <button class="ditem" data-act="drawerBack" style="font-weight:600"><span class="ic">${ico('back')}</span>${l.back}</button>
+    <div class="dtitle" style="padding-top:4px">${l.aboutT}</div>
+    <div class="dsec first">${l.secType}</div>
+    ${MODES.map(m => `<div class="dpad abmode"><b>${l.modeName[m]}</b><p>${m === 'ideal' ? l.idealHelp : m === 'greg' ? l.gregHelp : l.reformHelp}</p></div>`).join('')}
+    <div class="dsec">${l.aboutMore}</div>
+    <button class="ditem" data-act="howto"><span class="ic">${ico('help')}</span>${l.howto}</button>
+    <button class="ditem" data-act="benefits"><span class="ic">${ico('star')}</span>${l.ben.title}</button>
+    <button class="ditem" data-act="roman"><span class="ic">${ico('save')}</span>${l.ben.romanTitle}</button>`;
+}
 function renderDatePage() {
   const l = L();
   $('drawer').innerHTML = `
@@ -2529,19 +2570,14 @@ function renderDrawer() {
   const l = L();
   if (drawerPage === 'days') return renderDaysPage();
   if (drawerPage === 'date') return renderDatePage();
+  if (drawerPage === 'about') return renderAboutPage();
   if (drawerPage === 'look') return renderLookPage();
   if (drawerPage === 'tasks') return renderTasksPage();
   if (drawerPage === 'done') return renderDonePage();
   $('drawer').innerHTML = `
     <div class="dtitle">${l.title}</div>
     <div class="profile"><div class="avatar">?</div><div><div class="pname">${l.notSigned}</div><div class="psub">${l.notSignedSub}</div></div></div>
-    <button class="ditem dsearch" data-act="search"><span class="ic">${ico('search')}</span>${l.search}</button>
-    <div class="dsec first">${l.secType}</div>
-    <div class="dpad">
-      <div class="seg" role="group">${MODES.map(m => `<button data-mode="${m}" class="${mode === m ? 'on' : ''}">${l.modeName[m]}</button>`).join('')}</div>
-      <details class="help" style="margin-top:4px"><summary>${l.whatIs}</summary><p>${mode === 'ideal' ? l.idealHelp : mode === 'greg' ? l.gregHelp : l.reformHelp}</p></details>
-    </div>
-    <div class="dsec">${l.secView}</div>
+    <div class="dsec first">${l.secView}</div>
     <button class="ditem ${view === 'month' ? 'on' : ''}" data-view="month"><span class="ic">${ico('month')}</span>${l.month}</button>
     <button class="ditem ${view === 'plan' ? 'on' : ''}" data-view="plan"><span class="ic">${ico('plan')}</span>${l.plan}</button>
     <button class="ditem ${view === 'tasks' ? 'on' : ''}" data-view="tasks"><span class="ic">${ico('tasks')}</span>${l.tasks}</button>
@@ -2549,24 +2585,21 @@ function renderDrawer() {
     <button class="ditem" data-act="datePage"><span class="ic">${ico('date')}</span>${l.dateSettings}<span class="val">${ico('chev', 16)}</span></button>
     <button class="ditem" data-act="daysPage"><span class="ic">${ico('star')}</span>${l.daysSettings}<span class="val">${l.daysOn([showHol, showSig, showPop].filter(Boolean).length)} ${ico('chev', 16)}</span></button>
     <button class="ditem" data-act="tasksPage"><span class="ic">${ico('sliders')}</span>${l.behSettings}<span class="val">${ico('chev', 16)}</span></button>
-    <div class="dsec">${l.secGeneral}</div>
+    <button class="ditem" data-act="lookPage"><span class="ic">${ico('eye')}</span>${l.lookSettings}<span class="val">${({ sys: l.thSys, light: l.thLight, dark: l.thDark })[theme]} ${ico('chev', 16)}</span></button>
     <button class="ditem" data-act="langToggle" aria-expanded="${langOpen}"><span class="ic">${ico('globe')}</span>${l.lang}
       <span class="val"><span class="flag">${FLAGS[lang]}</span>${LANG_NAMES[lang]} ${langOpen ? '▴' : '▾'}</span></button>
     ${langOpen ? `<div class="langs">${Object.keys(LANG_NAMES).map(k => `<button class="ditem ${k === lang ? 'on' : ''}" data-lang="${k}"><span class="flag">${FLAGS[k]}</span>${LANG_NAMES[k]}</button>`).join('')}</div>` : ''}
-    <button class="ditem" data-act="lookPage"><span class="ic">${ico('eye')}</span>${l.lookSettings}<span class="val">${({ sys: l.thSys, light: l.thLight, dark: l.thDark })[theme]} ${ico('chev', 16)}</span></button>
     <div class="dsec">${l.secTools}</div>
     <button class="ditem" data-act="converter"><span class="ic">${ico('swap')}</span>${l.converter}</button>
-    <div class="dsec">${l.secHelp}</div>
-    <button class="ditem" data-act="howto"><span class="ic">${ico('help')}</span>${l.howto}</button>
-    <button class="ditem" data-act="benefits"><span class="ic">${ico('star')}</span>${l.ben.title}</button>
-    <button class="ditem" data-act="roman"><span class="ic">${ico('save')}</span>${l.ben.romanTitle}</button>
+    <div class="dsec">${l.secAbout}</div>
+    <button class="ditem" data-act="aboutPage"><span class="ic">${ico('help')}</span>${l.aboutT}<span class="val">${ico('chev', 16)}</span></button>
     <button class="ditem" data-act="tourStart"><span class="ic">${ico('info')}</span>${l.tour.menu}</button>
     <button class="ditem" data-act="feedback"><span class="ic">${ico('mail')}</span>${l.feedback}</button>`;
   const m = $('m7name');
   if (m) m.oninput = e => { m7 = e.target.value.trim(); store.set('m7', m7); render(); };
 }
 // Menu pracuje s historií prohlížeče (#nabidka…), takže funguje i systémové gesto Zpět v telefonu
-const PAGE_HASH = { main: 'nabidka', date: 'nabidka-data', days: 'nabidka-svatky', look: 'nabidka-vzhled', tasks: 'nabidka-chovani', done: 'nabidka-chovani-ukoly' };
+const PAGE_HASH = { main: 'nabidka', about: 'nabidka-o-kalendari', date: 'nabidka-data', days: 'nabidka-svatky', look: 'nabidka-vzhled', tasks: 'nabidka-chovani', done: 'nabidka-chovani-ukoly' };
 const hashNow = () => (location.hash || '').replace('#', '');
 function showDrawerUI() { renderDrawer(); $('drawer').classList.add('open'); $('dscrim').classList.add('open'); }
 function hideDrawerUI() { $('drawer').classList.remove('open'); $('dscrim').classList.remove('open'); langOpen = false; drawerPage = 'main'; }
@@ -2586,8 +2619,8 @@ function drawerBack() { // o krok zpět: podstránka → menu → kalendář
 window.addEventListener('hashchange', () => {
   const h = hashNow();
   if (h === 'nabidka') { if (!$('drawer').classList.contains('open')) showDrawerUI(); else if (drawerPage !== 'main') backToMain(); }
-  else if (['nabidka-data', 'nabidka-svatky', 'nabidka-vzhled', 'nabidka-chovani', 'nabidka-chovani-ukoly'].includes(h)) {
-    const p = { 'nabidka-data': 'date', 'nabidka-vzhled': 'look', 'nabidka-chovani': 'tasks', 'nabidka-chovani-ukoly': 'done' }[h] || 'days';
+  else if (['nabidka-data', 'nabidka-svatky', 'nabidka-vzhled', 'nabidka-chovani', 'nabidka-chovani-ukoly', 'nabidka-o-kalendari'].includes(h)) {
+    const p = { 'nabidka-data': 'date', 'nabidka-vzhled': 'look', 'nabidka-chovani': 'tasks', 'nabidka-chovani-ukoly': 'done', 'nabidka-o-kalendari': 'about' }[h] || 'days';
     if (!$('drawer').classList.contains('open')) { drawerPage = p; showDrawerUI(); }
     else if (drawerPage !== p) { const back = drawerPage === 'done'; drawerPage = p; renderDrawer(); animPage(back ? 'l' : 'r'); }
   }
@@ -2658,6 +2691,7 @@ $('drawer').addEventListener('click', e => {
   if (b.dataset.lang) { lang = b.dataset.lang; store.set('lang', lang); langOpen = false; applyLang(); render(); renderDrawer(); return; }
   const act = b.dataset.act;
   if (act === 'datePage') { openSubPage('date'); return; }
+  if (act === 'aboutPage') { openSubPage('about'); return; }
   if (act === 'lookPage') { openSubPage('look'); return; }
   if (act === 'tasksPage') { openSubPage('tasks'); return; }
   if (act === 'tourStart') { closeDrawer(); setTimeout(startTour, 500); return; }

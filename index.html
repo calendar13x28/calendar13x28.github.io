@@ -574,7 +574,7 @@ const T = {
     tDone: n => `Hotové (${n})`, tEmpty: 'Žádné úkoly. Napiš první nahoře.', tNext: 'další', tCompleted: 'Úkol je hotový', noDate: 'Bez termínu',
     dpkManual: 'Psát ručně', dpkPick: 'Vybrat v kalendáři',
     qNone: 'Bez termínu', qToday: 'Dnes', qTomorrow: 'Zítra', qPick: 'Datum…', qTime: 'Čas (nepovinné)',
-    tClear: 'Smazat hotové', doneSettings: 'Hotové úkoly', adWhen: 'Kdy je automaticky smazat', behSettings: 'Chování aplikace', secData: 'Data', backupNote: 'Dokud není aplikace propojená s Google Kalendářem, data jsou jen v tomto prohlížeči. Záloha je pojistka pro případ, že se smažou.', adWhenFull: 'Hotové úkoly automaticky mazat', secFeedback: 'Odezva', vibExplain: 'Krátce zavibruje, když událost zvedneš k přesunu, když ji pustíš a když odškrtneš úkol. Na iPhonu webové aplikace vibrovat nemohou.', adShort: n => n === 1 ? 'po 1 dni' : n === 7 ? 'po týdnu' : `po ${n} dnech`, adNeverS: 'nemazat', adOff: 'Hotové úkoly se samy nemažou.', adChange: 'Změnit', adExplain: 'Odškrtnuté úkoly se po zvolené době samy smažou, ať v seznamu nepřekážejí. Opakované úkoly se nemažou nikdy.', autoDelL: 'Hotové úkoly automaticky mazat', adNever: 'Nikdy', adDays: n => n === 1 ? 'Po 1 dni' : n === 7 ? 'Po týdnu' : n === 28 ? 'Po 28 dnech' : `Po ${n} dnech`, adInfo: n => n ? `Hotové úkoly se samy smažou ${n === 1 ? 'po 1 dni' : n === 7 ? 'po týdnu' : `po ${n} dnech`}.` : '', tCleared: n => `Smazáno hotových úkolů: ${n}`,
+    tClear: 'Přesunout do archivu', archT: 'Archiv úkolů', archOpen: n => `Archiv úkolů (${n})`, archPh: 'Hledat v archivu', archEmpty: 'Archiv je prázdný.', archDone: 'Hotovo', archBack: 'Vrátit', archBackOk: 'Úkol je zpátky mezi nesplněnými.', archDel: 'Smazat celý archiv', archGone: n => `Smazáno úkolů: ${n}`, doneSettings: 'Hotové úkoly', adWhen: 'Kdy je přesunout do archivu', behSettings: 'Chování aplikace', secData: 'Data', backupNote: 'Dokud není aplikace propojená s Google Kalendářem, data jsou jen v tomto prohlížeči. Záloha je pojistka pro případ, že se smažou.', adWhenFull: 'Hotové úkoly přesouvat do archivu', secFeedback: 'Odezva', vibExplain: 'Krátce zavibruje, když událost zvedneš k přesunu, když ji pustíš a když odškrtneš úkol. Na iPhonu webové aplikace vibrovat nemohou.', adShort: n => n === 1 ? 'po 1 dni' : n === 7 ? 'po týdnu' : `po ${n} dnech`, adNeverS: 'jen ručně', adOff: 'Hotové úkoly zůstávají tady.', adChange: 'Změnit', adExplain: 'Odškrtnuté úkoly se po zvolené době přesunou do archivu, ať v seznamu nepřekážejí. Nic se nesmaže, v archivu je najdeš a můžeš je vrátit. Opakované úkoly se nearchivují.', autoDelL: 'Hotové úkoly přesouvat do archivu', adNever: 'Jen ručně', adDays: n => n === 1 ? 'Po 1 dni' : n === 7 ? 'Po týdnu' : n === 28 ? 'Po 28 dnech' : `Po ${n} dnech`, adInfo: n => n ? `Do archivu se přesunou ${n === 1 ? 'po 1 dni' : n === 7 ? 'po týdnu' : `po ${n} dnech`}.` : '', tCleared: n => `V archivu: ${n}`,
     search: 'Hledat', searchPh: 'Událost, úkol, svátek, jméno…', searchHint: 'Napiš aspoň dvě písmena. Hledám v událostech, úkolech, svátcích, jmeninách a narozeninách.', searchNone: 'Nic jsem nenašel.',
     rel: n => n === 0 ? 'dnes' : n === 1 ? 'zítra' : n < 5 ? `za ${n} dny` : `za ${n} dní`,
     plan: 'Plán', planEmpty: 'Na příštích dnech nic není.', planWeek: 'Týden', planMonth: 'Měsíc (28 dní)', planMonthS: 'Měsíc', planEmptyWeek: 'Tento týden nic není. Zkus přepnout na Měsíc.',
@@ -777,7 +777,7 @@ const T = {
     tDone: n => `Completed (${n})`, tEmpty: 'No tasks. Add your first one above.', tNext: 'next', tCompleted: 'Task completed', noDate: 'No due date',
     dpkManual: 'Type it in', dpkPick: 'Pick in calendar',
     qNone: 'No date', qToday: 'Today', qTomorrow: 'Tomorrow', qPick: 'Date…', qTime: 'Time (optional)',
-    tClear: 'Delete completed', doneSettings: 'Completed tasks', adWhen: 'When to delete them automatically', behSettings: 'App behaviour', secData: 'Data', backupNote: 'Until the app is linked to Google Calendar, your data lives only in this browser. A backup protects you if it gets cleared.', adWhenFull: 'Delete completed tasks automatically', secFeedback: 'Feedback', vibExplain: 'A short vibration when you pick up an event, drop it, or tick a task. Web apps cannot vibrate on iPhone.', adShort: n => n === 1 ? 'after 1 day' : n === 7 ? 'after a week' : `after ${n} days`, adNeverS: 'keep', adOff: 'Completed tasks are kept.', adChange: 'Change', adExplain: 'Ticked tasks delete themselves after the chosen time so they do not clutter the list. Repeating tasks are never deleted.', autoDelL: 'Delete completed tasks automatically', adNever: 'Never', adDays: n => n === 1 ? 'After 1 day' : n === 7 ? 'After a week' : `After ${n} days`, adInfo: n => n ? `Completed tasks are deleted automatically after ${n === 1 ? '1 day' : n === 7 ? 'a week' : n + ' days'}.` : '', tCleared: n => `Deleted completed tasks: ${n}`,
+    tClear: 'Move to archive', archT: 'Task archive', archOpen: n => `Task archive (${n})`, archPh: 'Search the archive', archEmpty: 'The archive is empty.', archDone: 'Done', archBack: 'Restore', archBackOk: 'The task is active again.', archDel: 'Delete the whole archive', archGone: n => `Tasks deleted: ${n}`, doneSettings: 'Completed tasks', adWhen: 'When to move them to the archive', behSettings: 'App behaviour', secData: 'Data', backupNote: 'Until the app is linked to Google Calendar, your data lives only in this browser. A backup protects you if it gets cleared.', adWhenFull: 'Move completed tasks to the archive', secFeedback: 'Feedback', vibExplain: 'A short vibration when you pick up an event, drop it, or tick a task. Web apps cannot vibrate on iPhone.', adShort: n => n === 1 ? 'after 1 day' : n === 7 ? 'after a week' : `after ${n} days`, adNeverS: 'manually', adOff: 'Completed tasks stay here.', adChange: 'Change', adExplain: 'Ticked tasks move to the archive after the chosen time so they do not clutter the list. Nothing is deleted, you can find and restore them there. Repeating tasks are not archived.', autoDelL: 'Move completed tasks to the archive', adNever: 'Only manually', adDays: n => n === 1 ? 'After 1 day' : n === 7 ? 'After a week' : `After ${n} days`, adInfo: n => n ? `They move to the archive after ${n === 1 ? '1 day' : n === 7 ? 'a week' : n + ' days'}.` : '', tCleared: n => `Archived: ${n}`,
     search: 'Search', searchPh: 'Event, task, holiday, name…', searchHint: 'Type at least two letters. Searches events, tasks, holidays, name days and birthdays.', searchNone: 'Nothing found.',
     rel: n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`,
     plan: 'Schedule', planEmpty: 'Nothing coming up.', planWeek: 'Week', planMonth: 'Month (28 days)', planMonthS: 'Month', planEmptyWeek: 'Nothing this week. Try switching to Month.',
@@ -1066,15 +1066,12 @@ applyTheme();
 function buzz(ms = 12) { if (vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
 let showSoon = store.get('showSoon', true);
 let dateManual = store.get('dateManual', false);
-let autoDel = store.get('autoDel', 3); // počet dní, po kterých se hotové úkoly smažou (0 = nikdy)
+let autoDel = store.get('autoDel', 3); // počet dní, po kterých se hotové úkoly přesunou do archivu (0 = jen ručně), nic se samo nemaže
+const oneOff = e => e.kind === 'task' && (!e.repeat || e.repeat === 'none');
+const isArch = e => oneOff(e) && !!e.done && (!!e.arch || (autoDel > 0 && e.doneAt > 0 && e.doneAt < Date.now() - autoDel * DAY));
 function purgeDone() {
   let changed = false;
   for (const e of events) if (e.kind === 'task' && e.done && !e.doneAt && (!e.repeat || e.repeat === 'none')) { e.doneAt = Date.now(); changed = true; }
-  if (autoDel > 0) {
-    const limit = Date.now() - autoDel * DAY, before = events.length;
-    events = events.filter(e => !(e.kind === 'task' && e.done && (!e.repeat || e.repeat === 'none') && e.doneAt < limit));
-    if (events.length !== before) changed = true;
-  }
   if (changed) save();
 }
 let gy, gm;
@@ -1594,9 +1591,10 @@ function nextOcc(e) { // nejbližší nesplněný výskyt opakovaného úkolu (v
 }
 let qMode = 'none', qDate = null, qTime = '';
 function renderTasks() {
-  const l = L(), groups = { over: [], today: [], up: [], nodate: [], done: [] };
+  const l = L(), groups = { over: [], today: [], up: [], nodate: [], done: [] }; let archN = 0;
   for (const e of events) {
     if (e.kind !== 'task') continue;
+    if (isArch(e)) { archN++; continue; }
     const rep = e.repeat && e.repeat !== 'none';
     if (!e.date) { (e.done ? groups.done : groups.nodate).push({ e, t: null }); continue; }
     if (!rep && e.done) { groups.done.push({ e, t: fromIso(e.date) }); continue; }
@@ -1627,7 +1625,8 @@ function renderTasks() {
     ${total ? '' : `<div class="hint">${l.tEmpty}</div>`}
     ${sec(l.tOverdue, groups.over, 'over', true)}${sec(l.tToday, groups.today)}${sec(l.tUpcoming, groups.up)}${sec(l.tNoDate, groups.nodate)}
     ${groups.done.length ? `<details class="tdone"><summary class="tsec">${l.tDone(groups.done.length)}</summary>${groups.done.map(x => item(x)).join('')}
-      <div style="margin:10px 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button data-act="tClear">${l.tClear}</button><button class="linkbtn" data-act="adSheet">${autoDel ? l.adInfo(autoDel) : l.adOff} <span style="color:var(--accent);font-weight:600">${l.adChange}</span></button></div></details>` : ''}`;
+      <div style="margin:10px 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button data-act="tClear">${l.tClear}</button><button class="linkbtn" data-act="adSheet">${autoDel ? l.adInfo(autoDel) : l.adOff} <span style="color:var(--accent);font-weight:600">${l.adChange}</span></button></div></details>` : ''}
+    ${archN ? `<button class="linkbtn" data-act="archive" style="margin:14px 4px">${l.archOpen(archN)}</button>` : ''}`;
   const qDateNow = () => qMode === 'today' ? todayT : qMode === 'tomorrow' ? todayT + DAY : qMode === 'pick' ? qDate : null;
   const qShow = () => { const t = qDateNow(); $('qWhen').textContent = t == null ? '' : dateMain(t) + (showGreg ? ` · ${subShort(t)}` : '') + (qTime ? ` · ${qTime}` : ''); };
   if (qMode === 'pick' && qDate == null) qDate = todayT;
@@ -1792,6 +1791,26 @@ function searchAll(q) {
   for (const b of birthdays) if (fold(b.name).includes(f)) res.push({ kind: 'bd', label: b.name, t: nextMd(b.md) });
   const rank = r => r.t == null ? 9e15 : r.past ? 8e15 + (todayT - r.t) : r.t;
   return res.sort((a, b) => rank(a) - rank(b)).slice(0, 40);
+}
+function openArchive() { // hotové úkoly od nejnovějšího, jdou vrátit nebo smazat
+  const l = L();
+  openSheet(`<div class="top"><h2>${l.archT}</h2><button class="ghost" data-act="close" aria-label="${l.close}">${ico('close')}</button></div>
+    <label class="srch">${ico('search', 20)}<input id="arQ" type="search" placeholder="${l.archPh}" autocomplete="off"></label>
+    <div id="arL"></div><button id="arDel" class="danger" style="width:100%;margin-top:14px">${l.archDel}</button>`);
+  let armed = false;
+  const draw = () => {
+    const q = fold($('arQ').value), all = events.filter(isArch).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)), list = all.filter(e => fold(e.title + ' ' + (e.note || '')).includes(q));
+    $('arDel').hidden = !all.length; armed = false; $('arDel').textContent = l.archDel;
+    $('arL').innerHTML = list.length ? list.map(e => { const d = e.doneAt ? new Date(e.doneAt) : null; return `<div class="titem done"><span class="tt"><span>${esc(e.title)}</span>${d ? `<span class="due">${l.archDone} ${esc(dateMain(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())))}</span>` : ''}</span><button data-back="${e.id}">${l.archBack}</button></div>`; }).join('') : `<div class="hint">${all.length ? l.searchNone : l.archEmpty}</div>`;
+  };
+  $('arQ').oninput = draw;
+  $('arL').onclick = ev => { const b = ev.target.closest('[data-back]'); if (!b) return; const x = events.find(e => e.id === b.dataset.back); if (!x) return; x.done = false; x.doneAt = null; delete x.arch; save(); draw(); render(); toast(l.archBackOk); };
+  $('arDel').onclick = () => {
+    if (!armed) { armed = true; $('arDel').textContent = l.delSure; return; }
+    const gone = events.filter(isArch); events = events.filter(e => !gone.includes(e)); save(); draw(); render();
+    toast(l.archGone(gone.length), l.undo, () => { events.push(...gone); save(); render(); if ($('arL')) draw(); });
+  };
+  draw();
 }
 function openSearch() {
   const l = L();
@@ -2048,7 +2067,7 @@ function openEvent(seed, existing) {
       days: f.allday.checked ? +f.days.value : 1, remind: f.remind.value === '' ? '' : f.remind.value === 'custom' ? Math.max(1, Math.round(+f.rmN.value || 1)) * +f.rmU.value : +f.remind.value };
     if (data.remind !== '' && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission().catch(() => {}); } catch (err) {} }
     if (noDate) Object.assign(data, { date: '', time: '', end: '' });
-    if (f.done) { data.done = f.done.checked; data.doneAt = f.done.checked ? (existing && existing.done && existing.doneAt) || Date.now() : null; }
+    if (f.done) { data.done = f.done.checked; data.doneAt = f.done.checked ? (existing && existing.done && existing.doneAt) || Date.now() : null; if (!f.done.checked) data.arch = undefined; }
     if (existing) Object.assign(existing, data);
     else events.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), doneDates: [], ...data });
     store.set('hintDayDone', true);
@@ -2974,10 +2993,10 @@ document.addEventListener('click', e => {
   const pb = e.target.closest('[data-plan]');
   if (pb) { planDays = +pb.dataset.plan; store.set('planDays', planDays); return render(); }
   if (act === 'tClear') {
-    const removed = events.filter(x => x.kind === 'task' && (!x.repeat || x.repeat === 'none') && x.done);
-    events = events.filter(x => !removed.includes(x)); save(); render();
-    return toast(L().tCleared(removed.length), L().undo, () => { events.push(...removed); save(); render(); });
+    const moved = events.filter(x => oneOff(x) && x.done && !isArch(x)); moved.forEach(x => { x.arch = true; }); save(); render();
+    return toast(L().tCleared(moved.length), L().undo, () => { moved.forEach(x => { delete x.arch; }); save(); render(); });
   }
+  if (act === 'archive') return openArchive();
   if (e.target.matches('[data-tdone]')) return;
   if (e.target.matches('[data-done]')) return;
   const ev = e.target.closest('[data-ev]');
@@ -2994,7 +3013,7 @@ $('app').addEventListener('change', e => {
     if (rep && e.target.dataset.t) {
       const k = iso(+e.target.dataset.t); x.doneDates = (x.doneDates || []).filter(d => d !== k);
       if (e.target.checked) x.doneDates.push(k);
-    } else { x.done = e.target.checked; x.doneAt = x.done ? Date.now() : null; }
+    } else { x.done = e.target.checked; x.doneAt = x.done ? Date.now() : null; delete x.arch; }
     save(); if (e.target.checked) buzz(15);
     if (e.target.checked) { e.target.closest('.titem').classList.add('done'); setTimeout(render, 450); } else render();
     return;
@@ -3004,7 +3023,7 @@ $('app').addEventListener('change', e => {
   if (x.repeat && x.repeat !== 'none') {
     const k = iso(selected); x.doneDates = (x.doneDates || []).filter(d => d !== k);
     if (e.target.checked) x.doneDates.push(k);
-  } else { x.done = e.target.checked; x.doneAt = x.done ? Date.now() : null; }
+  } else { x.done = e.target.checked; x.doneAt = x.done ? Date.now() : null; delete x.arch; }
   if (e.target.checked) buzz(15);
   save(); render();
 });

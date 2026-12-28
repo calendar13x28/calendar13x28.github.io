@@ -1033,7 +1033,7 @@ function holidaysOf(y) {
 // =============== Stav ===============
 const store = {
   get(k, def) { try { const v = localStorage.getItem('k13.' + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } },
-  set(k, v) { try { localStorage.setItem('k13.' + k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v, quiet) { try { localStorage.setItem('k13.' + k, JSON.stringify(v)); return true; } catch (e) { if (!quiet && ['events', 'names', 'bdays'].includes(k)) setTimeout(() => toast(IC[lang].fail), 0); return false; } }
 };
 const navLang = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
 let lang = store.get('lang', /^(cs|sk)\b/i.test(navLang) ? 'cs' : 'en');
@@ -1054,7 +1054,7 @@ const L = () => T[lang];
 const ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII'];
 
 const now = new Date();
-const todayT = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+let todayT = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
 let view = store.get('view', 'month'), selected = todayT, vy, vm, planDays = store.get('planDays', 7);
 if (planDays !== 7 && planDays !== 28) planDays = 7;
 let fs = store.get('fs', 1);
@@ -1972,6 +1972,7 @@ function openEvent(seed, existing) {
       ${existing && isRep ? `<div class="msg">${l.seriesNote}</div>` : ''}
       <div class="msg err" id="err"></div>
       ${existing && e.date ? `<button type="button" id="copyT">${l.copyTerm}</button><div class="msg" id="copyMsg"></div>` : ''}
+      ${existing && e.date ? `<button type="button" id="icOne">${IC[lang].one}</button>` : ''}
       ${existing ? `<button type="button" id="dup">${l.dup}</button>` : ''}
       ${existing ? `<button type="button" class="danger" id="del">${isRep ? l.delSeries : l.del}</button>` : ''}
     </form>`);
@@ -2021,6 +2022,7 @@ function openEvent(seed, existing) {
     f.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('on', x.dataset.color === color));
   });
   f.time.onchange = () => { if (mins(f.end.value) <= mins(f.time.value)) f.end.value = hhmm(Math.min(mins(f.time.value) + 60, 1439)); };
+  if (existing && e.date) $('icOne').onclick = () => giveFile('udalost.ics', buildIcs([{ ...existing, done: false }], [], todayT, icsStamp()).text, 'text/calendar');
   if (existing) $('dup').onclick = () => {
     const { id, done, doneAt, doneDates, ...copy } = existing;
     openEvent({ ...copy, done: false, doneDates: [] });
@@ -2335,16 +2337,214 @@ async function comicVote(v) {
   try { const u = await claude.use('user'); const id = u && (await u.id()); if (id) await comicDb.doc('votes/' + id).set({ v }); } catch (e) {}
 }
 const rbClose = () => { const v = $('rbv'); v.classList.remove('drag'); v.style.transform = 'translateY(100%)'; v.style.opacity = '0'; setTimeout(() => { v.classList.remove('open'); v.style.transform = ''; v.style.opacity = ''; }, 420); };
+// =============== Přenos do jiných kalendářů (.ics) ===============
+// ICS-START (tuhle část čte i tests/ics.test.cjs, nesahá na obrazovku ani na úložiště)
+const ICS_DOMAIN = '@kalendar13x28';
+const icsEsc = s => String(s ?? '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
+const icsUnesc = s => s.replace(/\\([nN\\,;])/g, (m, c) => c === 'n' || c === 'N' ? '\n' : c);
+function icsFold(line) { // řádek smí mít nejvýš 75 bajtů, háčky se přitom nesmí rozseknout
+  const enc = new TextEncoder(); let out = '', cur = '', n = 0;
+  for (const ch of line) { const b = enc.encode(ch).length; if (n + b > 75) { out += cur + '\r\n'; cur = ' '; n = 1; } cur += ch; n += b; }
+  return out + cur;
+}
+const icsDay = t => iso(t).replace(/-/g, '');
+function icsAlarm(e) {
+  if (e.remind === '' || e.remind == null) return [];
+  const m = (e.time ? 0 : 540) - (+e.remind || 0); // celodenní události se připomínají podle 9:00
+  return ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(e.title), `TRIGGER:${m < 0 ? '-' : ''}PT${Math.abs(m)}M`, 'END:VALARM'];
+}
+function icsBlock(uid, e, t, rule, stamp) {
+  const r = ['BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + stamp, 'SUMMARY:' + icsEsc(e.title)];
+  if (e.time) {
+    const s = mins(e.time), en = e.end && mins(e.end) > s ? mins(e.end) : s + 60, at = m => `${icsDay(t + Math.floor(m / 1440) * DAY)}T${hhmm(m % 1440).replace(':', '')}00`;
+    r.push('DTSTART:' + at(s), 'DTEND:' + at(en));
+  } else r.push('DTSTART;VALUE=DATE:' + icsDay(t), 'DTEND;VALUE=DATE:' + icsDay(t + (e.days > 1 ? e.days : 1) * DAY));
+  if (rule) r.push('RRULE:' + rule);
+  if (e.note) r.push('DESCRIPTION:' + icsEsc(e.note));
+  if (e.free) r.push('TRANSP:TRANSPARENT');
+  return [...r, ...icsAlarm(e), 'END:VEVENT'];
+}
+// Opakování podle 13 × 28 jiné kalendáře neznají, proto se vypíše jako jednotlivé dny na dva roky dopředu.
+function buildIcs(list, people, today, stamp) {
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kalendar 13x28//CS', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']; let count = 0;
+  for (const e of list) {
+    if (!e.date || (e.kind === 'task' && e.done && (!e.repeat || e.repeat === 'none'))) continue;
+    const s = fromIso(e.date), g = new Date(s), uid = e.id + ICS_DOMAIN, rep = e.repeat || 'none';
+    const rule = rep === 'daily' ? 'FREQ=DAILY' : rep === 'every7' || (rep === 'weekly' && e.weekBasis !== 'ideal') ? 'FREQ=WEEKLY'
+      : rep === 'gmonthly' ? 'FREQ=MONTHLY;BYMONTHDAY=' + g.getUTCDate() : rep === 'gyearly' ? `FREQ=YEARLY;BYMONTH=${g.getUTCMonth() + 1};BYMONTHDAY=${g.getUTCDate()}` : null;
+    if (rep === 'none' || rule) { out.push(...icsBlock(uid, e, s, rule, stamp)); count++; continue; }
+    for (let t = Math.max(s, today); t <= Math.max(s, today) + 731 * DAY; t += DAY) if (occursStart(e, t)) out.push(...icsBlock(`${e.id}-${iso(t)}${ICS_DOMAIN}`, e, t, null, stamp));
+    count++;
+  }
+  for (const p of people) {
+    const leap = p.md === '02-29', y = p.year || (leap ? 2024 : yearOf(today));
+    out.push(...icsBlock(p.uid + ICS_DOMAIN, { title: p.title, free: true }, fromIso(`${y}-${p.md}`), leap ? 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1' : 'FREQ=YEARLY', stamp)); count++;
+  }
+  out.push('END:VCALENDAR');
+  return { text: out.map(icsFold).join('\r\n') + '\r\n', count };
+}
+function icsTime(v, params) { // → { t: den, time: 'HH:MM' | '' } v místním čase telefonu
+  const m = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?$/.exec((v || '').trim()); if (!m) return null;
+  const [Y, M, D, h, mi] = [+m[1], +m[2], +m[3], +m[4] || 0, +m[5] || 0], day = Date.UTC(Y, M - 1, D);
+  if (new Date(day).getUTCMonth() !== M - 1 || h > 23 || mi > 59) return null;
+  if (!m[4]) return { t: day, time: '' };
+  let u = null; const wall = Date.UTC(Y, M - 1, D, h, mi), tz = (/TZID=("?)([^";:]+)\1/i.exec(params || '') || [])[2];
+  if (m[7]) u = wall;
+  else if (tz) try {
+    const f = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+    const off = x => { const p = Object.fromEntries(f.formatToParts(x).map(q => [q.type, +q.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - x; };
+    u = wall - off(wall); u = wall - off(u);
+  } catch (e) { u = null; } // neznámé pásmo: čas se vezme tak, jak je napsaný
+  if (u == null) return { t: day, time: hhmm(h * 60 + mi) };
+  const d = new Date(u); return { t: Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()), time: hhmm(d.getHours() * 60 + d.getMinutes()) };
+}
+const ICS_WD = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+function icsMatcher(r, s) { // vrátí funkci „platí pravidlo pro den t?“, nebo null, když pravidlo neumíme
+  if (r.BYSETPOS || r.BYWEEKNO || r.BYYEARDAY || r.BYHOUR || r.BYMINUTE) return null;
+  const n = +r.INTERVAL || 1, S = new Date(s), by = (r.BYDAY || '').split(',').filter(Boolean).map(x => /^([+-]?\d+)?(MO|TU|WE|TH|FR|SA|SU)$/.exec(x)), bm = (r.BYMONTH || '').split(',').filter(Boolean).map(Number), bd = (r.BYMONTHDAY || '').split(',').filter(Boolean).map(Number);
+  if (by.some(x => !x)) return null;
+  const ym = d => d.getUTCFullYear() * 12 + d.getUTCMonth(), monday = t => t - realWd(t) * DAY;
+  const last = d => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  const dayOk = d => bd.some(x => (x > 0 ? x : last(d) + 1 + x) === d.getUTCDate());
+  const wdOk = (t, d) => by.some(x => ICS_WD[realWd(t)] === x[2] && (!x[1] || (+x[1] > 0 ? Math.ceil(d.getUTCDate() / 7) === +x[1] : Math.ceil((last(d) - d.getUTCDate() + 1) / 7) === -x[1])));
+  const mOk = d => !bm.length || bm.includes(d.getUTCMonth() + 1);
+  if (r.FREQ === 'DAILY') return bd.length ? null : t => Math.round((t - s) / DAY) % n === 0 && mOk(new Date(t)) && (!by.length || wdOk(t, new Date(t)));
+  if (r.FREQ === 'WEEKLY') return t => Math.round((monday(t) - monday(s)) / DAY / 7) % n === 0 && mOk(new Date(t)) && (by.length ? wdOk(t, new Date(t)) : realWd(t) === realWd(s));
+  if (r.FREQ === 'MONTHLY') return t => { const d = new Date(t); return (ym(d) - ym(S)) % n === 0 && mOk(d) && (!bd.length || dayOk(d)) && (!by.length || wdOk(t, d)) && (bd.length || by.length || d.getUTCDate() === S.getUTCDate()); };
+  if (r.FREQ === 'YEARLY') { if (by.length && !bm.length) return null; return t => { const d = new Date(t); return (d.getUTCFullYear() - S.getUTCFullYear()) % n === 0 && (bm.length ? mOk(d) : d.getUTCMonth() === S.getUTCMonth()) && (!bd.length || dayOk(d)) && (!by.length || wdOk(t, d)) && (bd.length || by.length || d.getUTCDate() === S.getUTCDate()); }; }
+  return null;
+}
+function parseIcs(text, today) { // → { list: události k uložení (src = klíč proti zdvojení), partial, limited, own, bad }
+  const lines = text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n'), blocks = []; let cur = null, skip = 0;
+  if (!/BEGIN:VCALENDAR/i.test(text)) return null;
+  for (const ln of lines) {
+    if (/^BEGIN:VEVENT/i.test(ln)) { cur = { ex: [] }; skip = 0; continue; }
+    if (!cur) continue;
+    if (/^END:VEVENT/i.test(ln)) { blocks.push(cur); cur = null; continue; }
+    if (/^BEGIN:/i.test(ln)) { skip++; continue; } if (/^END:/i.test(ln)) { skip--; continue; } if (skip > 0) continue;
+    const m = /^([A-Za-z-]+)((?:;(?:"[^"]*"|[^":])*)?):(.*)$/.exec(ln); if (!m) continue;
+    const k = m[1].toUpperCase(); if (k === 'EXDATE') { for (const v of m[3].split(',')) cur.ex.push([v, m[2]]); } else if (!cur[k]) cur[k] = [m[3], m[2]];
+  }
+  const res = { list: [], partial: 0, limited: 0, own: 0, bad: 0 }, moved = {};
+  for (const b of blocks) if (b['RECURRENCE-ID'] && b.UID) { const r = icsTime(...b['RECURRENCE-ID']); if (r) (moved[b.UID[0]] ||= []).push(r.t); }
+  for (const b of blocks) {
+    if (b.STATUS && /CANCELLED/i.test(b.STATUS[0])) continue;
+    const s = b.DTSTART && icsTime(...b.DTSTART); if (!s) { res.bad++; continue; }
+    const uid = b.UID ? b.UID[0].trim() : 'x' + icsDay(s.t) + (b.SUMMARY || [''])[0];
+    if (uid.endsWith(ICS_DOMAIN)) { res.own++; continue; } // vlastní export, ten patří do obnovy zálohy
+    let en = b.DTEND && icsTime(...b.DTEND);
+    if (!en && b.DURATION) { const d = /^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/.exec(b.DURATION[0]); if (d) { const dd = (+d[1] || 0) * 7 + (+d[2] || 0), mm = (+d[3] || 0) * 60 + (+d[4] || 0); const tot = (s.time ? mins(s.time) : 0) + mm; en = { t: s.t + (dd + Math.floor(tot / 1440)) * DAY, time: s.time ? hhmm(tot % 1440) : '' }; } }
+    const note = [b.LOCATION && icsUnesc(b.LOCATION[0]), b.DESCRIPTION && icsUnesc(b.DESCRIPTION[0])].filter(Boolean).join('\n').slice(0, 2000);
+    const base = { title: (b.SUMMARY ? icsUnesc(b.SUMMARY[0]).trim() : '').slice(0, 300) || '–', kind: 'event', color: '', note, repeat: 'none', time: s.time, end: '', days: 1, remind: '', doneDates: [] };
+    if (s.time) base.end = en && en.t === s.t && en.time > s.time ? en.time : en && en.t > s.t ? '23:59' : hhmm(Math.min(mins(s.time) + 60, 1439));
+    else if (en && en.t > s.t) base.days = Math.min(31, Math.round((en.t - s.t) / DAY));
+    if (s.time && en && en.t > s.t) res.partial++; // událost přes půlnoc se zkrátí do konce dne
+    const put = (t, rep) => res.list.push({ ...base, date: iso(t), repeat: rep || 'none', src: uid + '|' + (rep ? 'r' : iso(t)) });
+    if (b['RECURRENCE-ID'] || !b.RRULE) { put(s.t); continue; }
+    const r = Object.fromEntries(b.RRULE[0].toUpperCase().split(';').map(x => x.split('='))), S = new Date(s.t), dd = S.getUTCDate();
+    const ex = new Set([...b.ex.map(x => icsTime(...x)).filter(Boolean).map(x => x.t), ...(moved[uid] || [])]);
+    const plain = !ex.size && !r.COUNT && !r.UNTIL && (+r.INTERVAL || 1) === 1 && !r.BYSETPOS;
+    const simple = plain && (r.FREQ === 'DAILY' && !r.BYDAY && !r.BYMONTH && !r.BYMONTHDAY ? 'daily' : r.FREQ === 'WEEKLY' && !r.BYMONTH && (!r.BYDAY || r.BYDAY === ICS_WD[realWd(s.t)]) ? 'every7'
+      : r.FREQ === 'MONTHLY' && !r.BYDAY && !r.BYMONTH && (!r.BYMONTHDAY || +r.BYMONTHDAY === dd) ? 'gmonthly'
+      : r.FREQ === 'YEARLY' && !r.BYDAY && (!r.BYMONTH || +r.BYMONTH === S.getUTCMonth() + 1) && (!r.BYMONTHDAY || +r.BYMONTHDAY === dd) ? 'gyearly' : null);
+    if (simple) { put(s.t, simple); continue; }
+    const ok = icsMatcher(r, s.t); if (!ok) { put(s.t); res.partial++; continue; }
+    const until = r.UNTIL ? (icsTime(r.UNTIL, '') || { t: Infinity }).t : Infinity, stop = Math.max(today, s.t) + 366 * DAY; let left = r.COUNT ? +r.COUNT : Infinity, t = s.t;
+    for (; t <= until && t <= stop && left > 0; t += DAY) if (t === s.t || ok(t)) { left--; if (t >= today - 31 * DAY && !ex.has(t)) put(t); }
+    if (t > stop && left > 0 && until > stop) res.limited++;
+  }
+  return res;
+}
+// ICS-END
+const IC = {
+  cs: { menu: 'Google a jiné kalendáře', how: 'Jak přenos funguje', out: 'Přenést odsud', outB: 'Uložit soubor pro jiný kalendář', in: 'Přenést sem', inB: 'Vybrat soubor .ics', one: 'Přidat do jiného kalendáře', ppl: 'Včetně jmenin a narozenin',
+    help: ['Soubor .ics umí otevřít Google, Apple i Outlook. Jde o jednorázový přenos, pozdější změny se samy nepropíšou.', 'Opakování podle 13 × 28 ostatní kalendáře neznají, přenese se proto jako jednotlivé dny na dva roky dopředu.', 'Google: na počítači Nastavení → Import a export. Stejný soubor jde načíst znovu, události se nezdvojí.'],
+    none: 'Zatím tu není co přenést.', saved: n => `Připraveno položek: ${n}`, bad: 'Tohle není soubor kalendáře .ics.', big: 'Soubor je příliš velký.', full: 'Do telefonu se to nevejde, nic se nezměnilo.', done: (a, u) => `Přidáno ${a}, aktualizováno ${u}.`,
+    own: n => ` ${n} položek pochází z tohoto kalendáře, ty se vrací přes Zálohu dat.`, partial: n => ` ${n} událostí se přeneslo zjednodušeně, zkontroluj je.`, limited: n => ` U ${n} opakování jsou dny na rok dopředu.`, bad2: n => ` ${n} nešlo přečíst.`,
+    fail: 'Uložení se nepovedlo. Paměť prohlížeče je plná nebo zakázaná, udělej si zálohu.', bkFileB: 'Uložit zálohu do souboru', bd: 'Narozeniny', nd: 'Svátek', bkMore: (p, b) => ` Jmeniny: ${p}, narozeniny: ${b}.` },
+  en: { menu: 'Google and other calendars', how: 'How it works', out: 'Move from here', outB: 'Save a file for another calendar', in: 'Move here', inB: 'Choose an .ics file', one: 'Add to another calendar', ppl: 'Include name days and birthdays',
+    help: ['Google, Apple and Outlook can open an .ics file. It is a one-time transfer, later changes do not sync.', 'Other calendars do not know 13 × 28 repeats, so those move as single days for two years ahead.', 'Google: on a computer, Settings → Import & export. You can load the same file again without duplicates.'],
+    none: 'Nothing to move yet.', saved: n => `Items ready: ${n}`, bad: 'This is not an .ics calendar file.', big: 'The file is too large.', full: 'It does not fit on this device, nothing changed.', done: (a, u) => `Added ${a}, updated ${u}.`,
+    own: n => ` ${n} items came from this calendar, bring those back with Data backup.`, partial: n => ` ${n} events were simplified, please check them.`, limited: n => ` ${n} repeats cover one year ahead.`, bad2: n => ` ${n} could not be read.`,
+    fail: 'Saving failed. Browser storage is full or blocked, please make a backup.', bkFileB: 'Save backup to a file', bd: 'Birthday', nd: 'Name day', bkMore: (p, b) => ` Name days: ${p}, birthdays: ${b}.` }
+};
+const icsStamp = () => new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+const peopleIcs = () => [
+  ...birthdays.map(b => ({ uid: 'bd-' + fold(b.name).replace(/[^a-z0-9]/g, '') + b.md, title: `${IC[lang].bd}: ${b.name}`, md: b.md, year: b.year })),
+  ...watchNames.map(p => { const f = findNameDay(p.name); return f && { uid: 'nd-' + fold(f.name + (p.who || '')).replace(/[^a-z0-9]/g, ''), title: `${IC[lang].nd}: ${p.who ? `${f.name} (${p.who})` : f.name}`, md: f.md }; }).filter(Boolean)];
+async function giveFile(name, text, type) { // na telefonu nabídne sdílení, jinak soubor stáhne
+  const file = new File([text], name, { type });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); return true;
+}
+function importIcs(text) {
+  const c = IC[lang], r = parseIcs(text, todayT); if (!r) return { err: c.bad };
+  const before = events, map = new Map(events.filter(e => e.src).map(e => [e.src, e])); let add = 0, upd = 0; const next = [...events];
+  for (const x of r.list) {
+    const old = map.get(x.src);
+    if (old) { const i = next.indexOf(old), n = { ...old, title: x.title, note: x.note, date: x.date, time: x.time, end: x.end, days: x.days, repeat: x.repeat }; next[i] = n; map.set(x.src, n); upd++; }
+    else { const n = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ...x }; next.push(n); map.set(x.src, n); add++; }
+  }
+  events = next; if (!store.set('events', events, true)) { events = before; save(); return { err: c.full }; }
+  render();
+  return { ok: c.done(add, upd) + (r.partial ? c.partial(r.partial) : '') + (r.limited ? c.limited(r.limited) : '') + (r.own ? c.own(r.own) : '') + (r.bad ? c.bad2(r.bad) : ''), undo: () => { events = before; save(); render(); } };
+}
+function openIcs() {
+  const l = L(), c = IC[lang];
+  openSheet(`<div class="stack">
+    <div class="top"><h2>${c.menu}</h2><button class="ghost" data-act="close" aria-label="${l.close}">${ico('close')}</button></div>
+    <details class="help"><summary>${c.how}</summary>${c.help.map(p => `<p>${p}</p>`).join('')}</details>
+    <h2 style="font-size:16px;margin:4px 0 0">${c.out}</h2>
+    <label class="c"><input type="checkbox" class="tgl" id="icP" checked> ${c.ppl}</label>
+    <button class="primary" id="icOut">${c.outB}</button>
+    <h2 style="font-size:16px;margin:8px 0 0">${c.in}</h2>
+    <label class="f">${c.inB}<input type="file" id="icIn" accept=".ics,text/calendar"></label>
+    <div class="msg" id="icMsg" role="status"></div></div>`);
+  const say = (t, ok) => { const m = $('icMsg'); if (m) { m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = t; } };
+  $('icOut').onclick = async () => { const r = buildIcs(events, $('icP').checked ? peopleIcs() : [], todayT, icsStamp()); if (!r.count) return say(c.none); if (await giveFile('kalendar-13x28.ics', r.text, 'text/calendar')) say(c.saved(r.count), true); };
+  $('icIn').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return; if (f.size > 5e6) return say(c.big);
+    const r = importIcs(await f.text()); e.target.value = ''; say(r.err || r.ok, !r.err); if (r.undo) toast(r.ok, l.undo, () => { r.undo(); say(''); });
+  };
+}
+// Záloha: události, jmeniny, narozeniny i nastavení. Starší záloha (jen události) jde obnovit dál.
+const BK_KEYS = { lang: v => v === 'cs' || v === 'en', mode2: v => ['greg', 'reform', 'ideal'].includes(v), theme: v => ['sys', 'light', 'dark'].includes(v), autoDel: v => [0, 1, 3, 7, 28].includes(v), fs: v => typeof v === 'number' && v >= .7 && v <= 1.6, planDays: v => v === 7 || v === 28, m7: v => typeof v === 'string' && v.length < 40,
+  ...Object.fromEntries(['showGreg', 'showHol', 'showSig', 'showPop', 'roman', 'vib', 'showSoon', 'dateManual', 'showToday'].map(k => [k, v => typeof v === 'boolean'])) };
+const backupData = () => ({ app: 'kalendar13x28', version: 2, exported: new Date().toISOString(), events, names: watchNames, bdays: birthdays, settings: Object.fromEntries(Object.keys(BK_KEYS).map(k => [k, store.get(k, null)]).filter(([, v]) => v !== null)) });
+function cleanBackup(p) {
+  const list = p && (Array.isArray(p) ? p : p.events), day = d => d === '' || (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && iso(fromIso(d)) === d), tm = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '';
+  if (!Array.isArray(list) || !list.every(x => x && typeof x.title === 'string' && day(x.date))) return null;
+  const REP = ['none', 'daily', 'weekly', 'every7', 'monthly', 'yearly', 'gmonthly', 'gyearly'];
+  const ids = new Set();
+  const evs = list.map(x => { let id = String(x.id || '').replace(/[^\w-]/g, ''); if (!id || ids.has(id)) id = Math.random().toString(36).slice(2); ids.add(id);
+    return { ...x, id, title: x.title, note: typeof x.note === 'string' ? x.note : '', kind: x.kind === 'task' ? 'task' : 'event', color: /^#[0-9a-f]{6}$/i.test(x.color) ? x.color : '', time: tm(x.time), end: tm(x.end), days: Math.min(31, Math.max(1, Math.round(+x.days) || 1)), repeat: REP.includes(x.repeat) ? x.repeat : 'none', remind: x.remind === '' || x.remind == null || !Number.isFinite(+x.remind) ? '' : +x.remind, doneDates: Array.isArray(x.doneDates) ? x.doneDates.filter(d => typeof d === 'string') : [] }; });
+  const names = Array.isArray(p.names) ? p.names.filter(n => n && typeof n.name === 'string').map(n => ({ name: n.name, who: typeof n.who === 'string' ? n.who : '', star: !!n.star })) : null;
+  const bdays = Array.isArray(p.bdays) ? p.bdays.filter(b => b && typeof b.name === 'string' && typeof b.md === 'string' && day('2024-' + b.md)).map(b => ({ name: b.name, md: b.md, year: Number.isInteger(b.year) ? b.year : null, star: !!b.star })) : null;
+  return { evs, names, bdays, settings: p.settings && typeof p.settings === 'object' ? Object.entries(p.settings).filter(([k, v]) => Object.hasOwn(BK_KEYS, k) && BK_KEYS[k](v)) : [] };
+}
+// Aplikace otevřená přes půlnoc: posune dnešek, ale nevytrhne uživatele z rozepsaného textu.
+function rollDay() {
+  const n = new Date(), t = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); if (t === todayT) return;
+  if ($('app').contains(document.activeElement) && document.activeElement.matches('input,textarea')) return;
+  const was = todayT, c = to13(was), d = new Date(was), here = mode === 'greg' ? gy === d.getUTCFullYear() && gm === d.getUTCMonth() + 1 : vy === c.year && vm === (c.out ? 13 : c.month);
+  todayT = t; if (selected === was) selected = t; if (view === 'month' && here) syncMonth(t); render();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { rollDay(); checkReminders(); } });
+setInterval(rollDay, 30000);
+
 function openBackup() {
   const l = L();
-  const data = JSON.stringify({ app: 'kalendar13x28', version: 1, exported: new Date().toISOString(), events });
+  const data = JSON.stringify(backupData());
   openSheet(`
     <div class="stack">
       <div class="top"><h2>${l.bkTitle}</h2><button class="ghost" data-act="close" aria-label="${l.close}">${ico('close')}</button></div>
       <div class="msg">${l.bkHelp}</div>
-      <div class="msg">${l.bkCount(events.length)}</div>
+      <div class="msg">${l.bkCount(events.length)}${IC[lang].bkMore(watchNames.length, birthdays.length)}</div>
+      <button class="primary" id="bkSave">${IC[lang].bkFileB}</button>
       <textarea class="code" id="bkOut" rows="4" readonly>${esc(data)}</textarea>
-      <button class="primary" id="bkCopy">${l.bkCopy}</button>
+      <button id="bkCopy">${l.bkCopy}</button>
       <div class="msg" id="bkMsg1"></div>
       <h2 style="margin-top:8px">${l.bkRestore}</h2>
       <div class="msg">${l.bkRestoreHelp}</div>
@@ -2353,6 +2553,7 @@ function openBackup() {
       <button id="bkRestore">${l.bkRestore}</button>
       <div class="msg" id="bkMsg2"></div>
     </div>`);
+  $('bkSave').onclick = () => giveFile(`kalendar-13x28-zaloha-${iso(todayT)}.json`, data, 'application/json');
   $('bkCopy').onclick = async () => {
     const m = $('bkMsg1');
     try { await navigator.clipboard.writeText(data); m.className = 'msg ok'; m.textContent = l.bkCopied; }
@@ -2363,12 +2564,15 @@ function openBackup() {
     const m = $('bkMsg2');
     let parsed;
     try { parsed = JSON.parse($('bkIn').value); } catch (e) { parsed = null; }
-    const list = parsed && (Array.isArray(parsed) ? parsed : parsed.events);
-    const valid = Array.isArray(list) && list.every(x => x && typeof x.title === 'string' && (x.date === '' || /^\d{4}-\d{2}-\d{2}$/.test(x.date)));
+    const valid = cleanBackup(parsed);
     if (!valid) { m.className = 'msg err'; m.textContent = l.bkBad; return; }
     if (ev.target.dataset.armed !== '1') { ev.target.dataset.armed = '1'; ev.target.textContent = l.bkSure; return; }
-    events = list.map(x => ({ ...x, id: String(x.id || Math.random().toString(36).slice(2)), title: String(x.title) }));
-    save(); render();
+    const keep = Object.keys(localStorage).filter(k => k.startsWith('k13.')).map(k => [k, localStorage.getItem(k)]);
+    const parts = [['events', valid.evs], ...(valid.names ? [['names', valid.names]] : []), ...(valid.bdays ? [['bdays', valid.bdays]] : []), ...valid.settings];
+    if (!parts.every(([k, v]) => store.set(k, v, true))) { for (const [k, v] of keep) try { localStorage.setItem(k, v); } catch (e) {} m.className = 'msg err'; m.textContent = IC[lang].full; ev.target.dataset.armed = ''; ev.target.textContent = l.bkRestore; return; }
+    events = valid.evs; if (valid.names) watchNames = valid.names; if (valid.bdays) birthdays = valid.bdays;
+    if (valid.settings.length) { m.className = 'msg ok'; m.textContent = l.bkOk(events.length); setTimeout(() => location.reload(), 1200); return; } // nastavení se projeví po načtení
+    render();
     ev.target.dataset.armed = ''; ev.target.textContent = l.bkRestore;
     m.className = 'msg ok'; m.textContent = l.bkOk(events.length);
   };
@@ -2591,6 +2795,7 @@ function renderDrawer() {
     ${langOpen ? `<div class="langs">${Object.keys(LANG_NAMES).map(k => `<button class="ditem ${k === lang ? 'on' : ''}" data-lang="${k}"><span class="flag">${FLAGS[k]}</span>${LANG_NAMES[k]}</button>`).join('')}</div>` : ''}
     <div class="dsec">${l.secTools}</div>
     <button class="ditem" data-act="converter"><span class="ic">${ico('swap')}</span>${l.converter}</button>
+    <button class="ditem" data-act="ics"><span class="ic">${ico('month')}</span>${IC[lang].menu}</button>
     <div class="dsec">${l.secAbout}</div>
     <button class="ditem" data-act="aboutPage"><span class="ic">${ico('help')}</span>${l.aboutT}<span class="val">${ico('chev', 16)}</span></button>
     <button class="ditem" data-act="tourStart"><span class="ic">${ico('info')}</span>${l.tour.menu}</button>
@@ -2702,6 +2907,7 @@ $('drawer').addEventListener('click', e => {
   if (act === 'langToggle') { langOpen = !langOpen; renderDrawer(); return; }
   if (act === 'converter') { closeDrawer(); openConverter(); }
   if (act === 'backup') { closeDrawer(); openBackup(); }
+  if (act === 'ics') { closeDrawer(); openIcs(); }
   if (act === 'feedback') { closeDrawer(); openFeedback(); }
   if (act === 'people') { closeDrawer(); openPeople(); }
   if (act === 'howto') { closeDrawer(); openOnb(0); }

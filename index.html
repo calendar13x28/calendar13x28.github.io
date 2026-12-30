@@ -2568,6 +2568,7 @@ function openBackup() {
       <h2 style="margin-top:8px">${l.bkRestore}</h2>
       <div class="msg">${l.bkRestoreHelp}</div>
       <textarea class="code" id="bkIn" rows="4"></textarea>
+      <button id="bkPaste">${lang === 'cs' ? 'Vložit ze schránky' : 'Paste from clipboard'}</button>
       <label class="f">${l.bkFile}<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain"></label>
       <button id="bkRestore">${l.bkRestore}</button>
       <div class="msg" id="bkMsg2"></div>
@@ -2578,6 +2579,7 @@ function openBackup() {
     try { await navigator.clipboard.writeText(data); m.className = 'msg ok'; m.textContent = l.bkCopied; }
     catch (e) { $('bkOut').select(); m.className = 'msg err'; m.textContent = l.bkCopyFail; }
   };
+  $('bkPaste').onclick = async () => { try { const v = await navigator.clipboard.readText(); if (v) $('bkIn').value = v; } catch (e) { const m = $('bkMsg2'); m.className = 'msg err'; m.textContent = lang === 'cs' ? 'Schránku se nepodařilo přečíst. Vlož text do pole ručně.' : 'Could not read the clipboard. Paste the text manually.'; } };
   $('bkFile').onchange = async e => { const file = e.target.files[0]; if (file) $('bkIn').value = await file.text(); };
   $('bkRestore').onclick = ev => {
     const m = $('bkMsg2');
@@ -3198,6 +3200,23 @@ applyFs();
 applyLang();
 setInterval(checkReminders, 30000); setTimeout(checkReminders, 1500);
 render();
+// Přenos ze starého artefaktu v Claude. Data přijdou zprávou od okna artefaktu nebo ze schránky, vloží se do Zálohy dat a obnovení potvrdí uživatel. Nic neodchází na server.
+function fromArtifact(raw) {
+  $('onb').classList.remove('open'); store.set('onboarded', true); store.set('toured', true);
+  openBackup(); const i = $('bkIn'), m = $('bkMsg2'); if (!i) return;
+  if (raw) i.value = raw;
+  let ok = false; try { ok = !!cleanBackup(JSON.parse(i.value)); } catch (e) {}
+  m.className = 'msg ' + (ok ? 'ok' : (raw ? 'err' : ''));
+  const cs = lang === 'cs'; m.textContent = ok ? (cs ? 'Data z artefaktu jsou vložená. Ťukni na Obnovit ze zálohy a potvrď.' : 'Data from the artifact are filled in. Tap Restore from backup and confirm.') : raw ? (cs ? 'Tohle nejsou data z kalendáře. V artefaktu ťukni znovu na Přenést data.' : 'This is not calendar data. Tap Move data in the artifact again.') : (cs ? 'Data z artefaktu jsou ve schránce. Ťukni na Vložit ze schránky a pak na Obnovit ze zálohy.' : 'The artifact data are in the clipboard. Tap Paste from clipboard, then Restore from backup.');
+  setTimeout(() => i.scrollIntoView({ block: 'center' }), 300);
+}
+if (hashNow() === 'z-artefaktu') {
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  let got = false;
+  addEventListener('message', e => { if (got || !window.opener || e.source !== window.opener || !e.data || e.data.type !== 'k13-data' || typeof e.data.raw !== 'string') return; got = true; fromArtifact(e.data.raw); });
+  if (window.opener) try { window.opener.postMessage({ type: 'k13-ready' }, '*'); } catch (e) {}
+  setTimeout(() => { if (!got) fromArtifact(''); }, window.opener ? 2000 : 300);
+}
 if (!store.get('onboarded', false)) openOnb(0);
 }
 </script>

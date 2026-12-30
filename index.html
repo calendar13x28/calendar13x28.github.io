@@ -3200,26 +3200,43 @@ if (hashNow().startsWith('nabidka')) { try { history.replaceState(null, '', loca
 // Pod aplikací je vždy jeden záznam historie „navíc“. Zpět nejdřív zavře, co je otevřené, pak vrátí do aktuálního měsíce
 // a teprve tam se zeptá na ukončení. Druhé stisknutí do 2,5 s aplikaci zavře.
 let exitArmed = false, exitTimer;
-const pushApp = () => { try { history.pushState({ k13: 'app' }, ''); } catch (e) {} };
-try { const st = history.state && history.state.k13; if (!st) { history.replaceState({ k13: 'base' }, ''); pushApp(); } else if (st === 'base') pushApp(); } catch (e) {} // po obnovení stránky se historie nezdvojí
+// Chrome na Androidu přeskakuje záznamy historie přidané bez ťuknutí. Ochranný záznam se proto při prvním ťuknutí
+// po každém Zpět doplní znovu (s ťuknutím ho Chrome nepřeskočí) a Zpět se počítá i při návratu na dřívější ochranný záznam.
+let curN = 0, needGuard = true, silentPop = 0;
+const pushApp = () => { try { curN++; history.pushState({ k13: 'app', n: curN }, ''); } catch (e) {} };
+try {
+  const st = history.state;
+  if (!st || !st.k13) { history.replaceState({ k13: 'base', n: 0 }, ''); pushApp(); }
+  else if (st.k13 === 'base') { curN = 0; pushApp(); }
+  else curN = st.n || 1;
+} catch (e) {}
+const topUpGuard = () => { if (!needGuard) return; const st = history.state; if (st && st.k13 === 'app' && !hashNow()) { needGuard = false; pushApp(); } };
+['click', 'touchend', 'keydown'].forEach(t => addEventListener(t, topUpGuard, true));
 $('sheet').addEventListener('input', e => { if (e.target.closest('#evForm, #qForm')) sheetDirty = true; });
 window.addEventListener('popstate', e => {
-  if (!e.state || e.state.k13 !== 'base') return; // posun mezi záznamy menu řeší hashchange
-  if (hashNow().startsWith('nabidka') || $('drawer').classList.contains('open')) { if ($('drawer').classList.contains('open')) hideDrawerUI(); pushApp(); return; }
-  { const xo = document.querySelector('#tour.xoff'); if (xo) { xo.remove(); return pushApp(); } }
+  const st = e.state;
+  if (silentPop) { silentPop--; curN = (st && st.n) || 0; return; }
+  if (!st || !st.k13) return; // posun mezi záznamy menu řeší hashchange
+  const n = st.n || 0;
+  if (st.k13 === 'app' && n >= curN) { curN = n; return; } // dopředu nebo návrat z menu, ne Zpět
+  curN = n; needGuard = true;
+  const again = () => { if (st.k13 === 'base') pushApp(); }; // na spodním záznamu znovu přidat ochranný
+  if (hashNow().startsWith('nabidka') || $('drawer').classList.contains('open')) { if ($('drawer').classList.contains('open')) hideDrawerUI(); return again(); }
+  { const xo = document.querySelector('#tour.xoff'); if (xo) { xo.remove(); return again(); } }
   if (exitArmed) return; // druhé stisknutí: nic nevracíme, další zpět aplikaci opustí
   const ov = ['rbv', 'benv', 'onb'].find(id => $(id).classList.contains('open'));
-  if (typeof tour !== 'undefined' && tour && !tour.paused) { tourGo(tourSteps().length - 1); return pushApp(); }
-  if (ov) { if (ov === 'rbv') rbClose(); else if (ov === 'benv') benClose(); else { $('onb').classList.remove('open'); store.set('onboarded', true); } return pushApp(); }
+  if (typeof tour !== 'undefined' && tour && !tour.paused) { tourGo(tourSteps().length - 1); return again(); }
+  if (ov) { if (ov === 'rbv') rbClose(); else if (ov === 'benv') benClose(); else { $('onb').classList.remove('open'); store.set('onboarded', true); } return again(); }
   if ($('sheet').classList.contains('open')) {
     // rozepsaná událost se systémovým Zpět nezavře hned, napoprvé jen upozorní; druhé Zpět do pár vteřin ji zavře
-    if (sheetDirty && $('sheet').querySelector('#evForm, #qForm') && Date.now() - draftWarned > 3000) { draftWarned = Date.now(); toast(L().draftKeep); return pushApp(); }
-    closeSheet(); return pushApp(); }
-  const pop = document.querySelector('.hpop'); if (pop) { pop.remove(); return pushApp(); }
+    if (sheetDirty && $('sheet').querySelector('#evForm, #qForm') && Date.now() - draftWarned > 3000) { draftWarned = Date.now(); toast(L().draftKeep); return again(); }
+    closeSheet(); return again(); }
+  const pop = document.querySelector('.hpop'); if (pop) { pop.remove(); return again(); }
   const cur = mode === 'greg' ? (gy === new Date(todayT).getUTCFullYear() && gm === new Date(todayT).getUTCMonth() + 1) : (() => { const c = to13(todayT); return c.out ? vy === c.year && vm === 13 : vy === c.year && vm === c.month; })();
-  if (view !== 'month' || !cur) { view = 'month'; selected = todayT; syncMonth(todayT); render(); window.scrollTo(0, 0); return pushApp(); }
+  if (view !== 'month' || !cur) { view = 'month'; selected = todayT; syncMonth(todayT); render(); window.scrollTo(0, 0); return again(); }
   exitArmed = true; toast(L().exitTip);
-  clearTimeout(exitTimer); exitTimer = setTimeout(() => { exitArmed = false; pushApp(); }, 2500);
+  if (n > 0) { silentPop++; curN = 0; history.go(-n); } // stoupnout si na spodní záznam, další Zpět aplikaci zavře
+  clearTimeout(exitTimer); exitTimer = setTimeout(() => { exitArmed = false; const h = history.state; if (!h || h.k13 === 'base') { pushApp(); needGuard = true; } }, 2500);
 });
 // přejetí prstem v menu: zleva doprava = zpět, zprava doleva = zavřít
 let dsx = null, dsy = 0;

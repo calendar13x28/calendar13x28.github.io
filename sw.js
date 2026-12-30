@@ -1,7 +1,7 @@
 // Offline režim: aplikace se načte i bez internetu.
 // Strategie: síť má přednost (vždy nejnovější verze), při výpadku se použije uložená kopie.
-const CACHE = 'k13-v28';
-const FILES = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
+const CACHE = 'k13-v29-brand';
+const FILES = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/brand-v2-192.png', '/icons/brand-v2-512.png', '/icons/brand-v2-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

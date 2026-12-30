@@ -315,6 +315,9 @@ if (location.hostname.endsWith('github.io')) { const m = document.createElement(
   label.c { display: flex; align-items: center; gap: 8px; font-size: 15px; }
   label.c input { width: 20px; height: 20px; min-height: 0; flex: none; }
   .msg { font-size: 13px; min-height: 1em; }
+  .tzrow { display: flex; align-items: center; gap: 4px; margin-top: -4px; }
+  .tzsel { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; flex: 1; min-width: 0; }
+  .tzsel svg { flex: none; opacity: .75; } .tzsel select { border: 0; background: transparent; color: inherit; font: inherit; padding: 6px 0; min-height: 0; width: auto; max-width: 100%; }
   .msg.err { color: var(--today); } .msg.ok { color: var(--accent); }
   .result { background: var(--accent-soft); border-radius: 12px; padding: 12px; font-size: 17px; font-weight: 600; }
   .result small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
@@ -560,7 +563,7 @@ const T = {
     today: 'Dnes', month: 'Měsíc', day: 'Den', menu: 'Menu', prev: 'Předchozí', next: 'Další',
     title: 'Kalendář 13 × 28', notSigned: 'Data jsou jen v tomto zařízení', notSignedSub: 'Zálohovat ›',
     secAbout: 'O aplikaci', aboutT: 'O kalendáři 13 × 28', aboutMore: 'Víc o kalendáři',
-    secView: 'Zobrazení', secType: 'Typ kalendáře', dateSettings: 'Zobrazení data', dateShow: 'Jak data zobrazovat', dateInput: 'Zadávání data', datePickOpt: 'Vybírat datum 13 × 28 v malém kalendáři', daysSettings: 'Svátky a výročí', daysOn: n => n === 3 ? 'vše zapnuto' : n === 0 ? 'vypnuto' : `${n} ze 3`, back: 'Zpět', peopleEdit: 'Hlídaná jména a narozeniny', daysShow: 'Co zobrazovat v kalendáři', daysPeople: 'Jmeniny a narozeniny', secCal: 'Kalendář', secDays: 'Svátky a výročí', secTasks: 'Úkoly', secLook: 'Vzhled a jazyk', secGeneral: 'Obecné', lookSettings: 'Vzhled', lookExtra: 'Na obrazovce', secHelp: 'Nápověda a kontakt', secType: 'Typ kalendáře', secSettings: 'Nastavení', secTools: 'Nástroje',
+    secView: 'Zobrazení', secType: 'Typ kalendáře', dateSettings: 'Datum a čas', dateShow: 'Jak data zobrazovat', dateInput: 'Zadávání data', datePickOpt: 'Vybírat datum 13 × 28 v malém kalendáři', daysSettings: 'Svátky a výročí', daysOn: n => n === 3 ? 'vše zapnuto' : n === 0 ? 'vypnuto' : `${n} ze 3`, back: 'Zpět', peopleEdit: 'Hlídaná jména a narozeniny', daysShow: 'Co zobrazovat v kalendáři', daysPeople: 'Jmeniny a narozeniny', secCal: 'Kalendář', secDays: 'Svátky a výročí', secTasks: 'Úkoly', secLook: 'Vzhled a jazyk', secGeneral: 'Obecné', lookSettings: 'Vzhled', lookExtra: 'Na obrazovce', secHelp: 'Nápověda a kontakt', secType: 'Typ kalendáře', secSettings: 'Nastavení', secTools: 'Nástroje',
     reform: 'Reformní', ideal: 'Ideální', modeName: { greg: 'Běžný', reform: 'Reformní', ideal: 'Ideální' },
     gregNom: ['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'],
     gregHelp: 'Běžný gregoriánský kalendář, podle kterého žije okolí. Slouží ke kontrole, datum 13 × 28 je pod každým dnem malým písmem. Všechny tři kalendáře ukazují tytéž události.',
@@ -780,7 +783,7 @@ const T = {
     today: 'Today', month: 'Month', day: 'Day', menu: 'Menu', prev: 'Previous', next: 'Next',
     title: '13 × 28 Calendar', notSigned: 'Data is only on this device', notSignedSub: 'Back up ›',
     secAbout: 'About', aboutT: 'About the 13 × 28 calendar', aboutMore: 'More about the calendar',
-    secView: 'View', secType: 'Calendar type', dateSettings: 'Date display', dateShow: 'How dates are shown', dateInput: 'Entering dates', datePickOpt: 'Pick 13 × 28 dates in a mini calendar', daysSettings: 'Holidays and anniversaries', daysOn: n => n === 3 ? 'all on' : n === 0 ? 'off' : `${n} of 3`, back: 'Back', peopleEdit: 'Watched names and birthdays', daysShow: 'Show in calendar', daysPeople: 'Name days and birthdays', secCal: 'Calendar', secDays: 'Holidays and anniversaries', secTasks: 'Tasks', secLook: 'Appearance and language', secGeneral: 'General', lookSettings: 'Appearance', lookExtra: 'On screen', secHelp: 'Help and contact', secType: 'Calendar type', secSettings: 'Settings', secTools: 'Tools',
+    secView: 'View', secType: 'Calendar type', dateSettings: 'Date and time', dateShow: 'How dates are shown', dateInput: 'Entering dates', datePickOpt: 'Pick 13 × 28 dates in a mini calendar', daysSettings: 'Holidays and anniversaries', daysOn: n => n === 3 ? 'all on' : n === 0 ? 'off' : `${n} of 3`, back: 'Back', peopleEdit: 'Watched names and birthdays', daysShow: 'Show in calendar', daysPeople: 'Name days and birthdays', secCal: 'Calendar', secDays: 'Holidays and anniversaries', secTasks: 'Tasks', secLook: 'Appearance and language', secGeneral: 'General', lookSettings: 'Appearance', lookExtra: 'On screen', secHelp: 'Help and contact', secType: 'Calendar type', secSettings: 'Settings', secTools: 'Tools',
     reform: 'Reform', ideal: 'Ideal', modeName: { greg: 'Standard', reform: 'Reform', ideal: 'Ideal' },
     gregNom: ['January','February','March','April','May','June','July','August','September','October','November','December'],
     gregHelp: 'The standard Gregorian calendar everyone else uses. Use it to check dates, the 13 × 28 date is shown under each day. All three calendars show the same events.',
@@ -1112,6 +1115,69 @@ let watchNames = store.get('names', []);   // [{ name, who }]
 let birthdays = store.get('bdays', []);    // [{ name, md: 'MM-DD', year }]
 const cssC = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : '';
 const isHm = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+// =============== Časová pásma ===============
+// Událost s časem si pamatuje pásmo, ve kterém je zadaná (jako v Google), a ukazuje se v pásmu, kde právě jsi.
+// Bez pásma = „stejný čas všude“: tak se chovají dřívější události a úkoly.
+const DEV_TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Prague'; } catch (e) { return 'Europe/Prague'; } })();
+const tzOk = {};
+const tzValid = z => { if (typeof z !== 'string' || !z || z.length > 64) return false; if (z in tzOk) return tzOk[z]; try { new Intl.DateTimeFormat('en-US', { timeZone: z }); tzOk[z] = true; } catch (e) { tzOk[z] = false; } return tzOk[z]; };
+let tzPref = store.get('tzPref', ''); if (!tzValid(tzPref)) tzPref = '';
+const dispTz = () => tzPref || DEV_TZ;
+const tzF = {};
+function tzParts(z, ms) { // okamžik → den a minuta na hodinách v pásmu z
+  const f = tzF[z] || (tzF[z] = new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }));
+  const p = {}; for (const x of f.formatToParts(ms)) p[x.type] = +x.value;
+  return { day: Date.UTC(p.year, p.month - 1, p.day), min: (p.hour % 24) * 60 + p.minute };
+}
+const tzOff = (z, ms) => { const p = tzParts(z, ms); return Math.round((p.day + p.min * 60000 - (ms - ms % 60000)) / 60000); };
+const wallMs = (z, day, m) => { const g = day + m * 60000; return g - tzOff(z, g - tzOff(z, g) * 60000) * 60000; }; // hodiny v pásmu z → okamžik
+const evTz = e => e && e.time && e.kind !== 'task' && tzValid(e.tz) ? e.tz : '';
+{ let fixed = false; events.forEach(e => { if (e.tz !== undefined && !tzValid(e.tz)) { delete e.tz; fixed = true; } }); if (fixed) store.set('events', events, true); }
+const TZL = {
+  cs: { label: 'Časové pásmo', float: 'Stejný čas všude', here: 'tady jsi', common: 'Časté', all: 'Všechna pásma', atYou: (z, s) => `U tebe (${z}): ${s}`,
+    info: 'Událost si pamatuje pásmo, ve kterém je zadaná. Když budeš jinde, aplikace ji ukáže v tamním čase, stejně jako Google. Třeba schůzku v Praze tak můžeš zapsat z ciziny rovnou v pražském čase. „Stejný čas všude“ se hodí na buzení nebo léky, které chceš vždy ve stejnou hodinu, ať jsi kdekoli.',
+    sec: 'Čas', set: 'Časové pásmo kalendáře', auto: z => `Automaticky podle telefonu (${z})`,
+    setInfo: 'Automaticky znamená podle toho, kde je telefon. Pevné pásmo se hodí, když chceš mít na cestách časy pořád podle domova.',
+    moved: z => `Jsi v jiném časovém pásmu (${z}). Časy událostí se ukazují v místním čase.`, fixed: (a, b) => `Kalendář ukazuje časy v pásmu ${a}, telefon je teď v pásmu ${b}.`, toAuto: 'Podle telefonu',
+    dragNo: 'Událost z jiného časového pásma přesuneš ve formuláři.',
+    goneG: (n, a) => n === 1 ? `Událost „${a}“ byla smazaná v Google Kalendáři, proto zmizela i tady.` : `Události smazané v Google Kalendáři zmizely i tady (${n}).`,
+    fromG: n => `Změny z Google Kalendáře jsou převzaté i tady (${n}).`,
+    restored: n => `Z Google Kalendáře se obnovil${n === 1 ? 'a 1 událost' : n < 5 ? 'y ' + n + ' události' : 'o ' + n + ' událostí'}.`,
+    names: { 'Europe/Prague': 'Praha', 'Europe/London': 'Londýn', 'Europe/Lisbon': 'Lisabon', 'America/New_York': 'New York', 'America/Chicago': 'Chicago', 'America/Los_Angeles': 'Los Angeles', 'Asia/Dubai': 'Dubaj', 'Asia/Bangkok': 'Bangkok', 'Asia/Makassar': 'Bali', 'Asia/Jakarta': 'Jakarta', 'Asia/Tokyo': 'Tokio', 'Australia/Sydney': 'Sydney', 'UTC': 'UTC' } },
+  en: { label: 'Time zone', float: 'Same time everywhere', here: 'you are here', common: 'Common', all: 'All time zones', atYou: (z, s) => `For you (${z}): ${s}`,
+    info: 'An event remembers the time zone it was entered in. When you are elsewhere, the app shows it in local time, just like Google. You can enter a meeting at home in home time while abroad. “Same time everywhere” suits an alarm or medication you want at the same hour wherever you are.',
+    sec: 'Time', set: 'Calendar time zone', auto: z => `Automatic from the phone (${z})`,
+    setInfo: 'Automatic follows where the phone is. A fixed zone helps if you want times to stay on home time while travelling.',
+    moved: z => `You are in a different time zone (${z}). Event times are shown in local time.`, fixed: (a, b) => `The calendar shows times in ${a}, the phone is now in ${b}.`, toAuto: 'Use phone',
+    dragNo: 'Move an event from another time zone in its form.',
+    goneG: (n, a) => n === 1 ? `“${a}” was deleted in Google Calendar, so it is gone here too.` : `Events deleted in Google Calendar are gone here too (${n}).`,
+    fromG: n => `Took over ${n} change${n === 1 ? '' : 's'} from Google Calendar.`,
+    restored: n => `Restored ${n} event${n === 1 ? '' : 's'} from Google Calendar.`,
+    names: { 'Asia/Makassar': 'Bali' } }
+};
+const TZ_COMMON = ['Europe/Prague', 'Europe/London', 'Europe/Lisbon', 'America/New_York', 'America/Chicago', 'America/Los_Angeles', 'Asia/Dubai', 'Asia/Bangkok', 'Asia/Makassar', 'Asia/Tokyo', 'Australia/Sydney', 'UTC'];
+const tzName = z => (TZL[lang] || TZL.cs).names[z] || String(z).split('/').pop().replace(/_/g, ' ');
+const gmtOf = z => { const o = tzOff(z, Date.now()), a = Math.abs(o); return 'GMT' + (o ? (o < 0 ? '−' : '+') + Math.floor(a / 60) + (a % 60 ? ':' + String(a % 60).padStart(2, '0') : '') : ''); };
+const tzLabel = z => z ? `${tzName(z)} (${gmtOf(z)})` : (TZL[lang] || TZL.cs).float;
+const tzAll = () => { try { return Intl.supportedValuesOf('timeZone'); } catch (e) { return []; } };
+function tzOptions(sel, first) { // „first“ = první volba s prázdnou hodnotou; celý seznam pásem se doplní až při otevření
+  const t = TZL[lang] || TZL.cs, top = [...new Set([DEV_TZ, ...(sel ? [sel] : []), ...TZ_COMMON])].filter(tzValid);
+  return `<option value="" ${!sel ? 'selected' : ''}>${esc(first)}</option><optgroup label="${esc(t.common)}">${top.map(z => `<option value="${esc(z)}" ${z === sel ? 'selected' : ''}>${esc(tzLabel(z))}${z === DEV_TZ ? ' · ' + t.here : ''}</option>`).join('')}</optgroup>`;
+}
+function tzFillAll(sel) {
+  if (!sel || sel.dataset.all) return; sel.dataset.all = '1';
+  const have = new Set([...sel.options].map(o => o.value)), list = tzAll().filter(z => !have.has(z)); if (!list.length) return;
+  const g = document.createElement('optgroup'); g.label = (TZL[lang] || TZL.cs).all;
+  for (const z of list) { const o = document.createElement('option'); o.value = z; o.textContent = tzLabel(z); g.appendChild(o); }
+  sel.appendChild(g);
+}
+setTimeout(() => { // jako Google: na cestách upozorní, že se časy ukazují v místním čase
+  try {
+    const last = store.get('lastTz', ''), t = TZL[lang] || TZL.cs;
+    if (last && last !== DEV_TZ) { if (!tzPref) toast(t.moved(tzName(DEV_TZ))); else if (tzPref !== DEV_TZ) toast(t.fixed(tzName(tzPref), tzName(DEV_TZ)), t.toAuto, () => { tzPref = ''; store.set('tzPref', ''); if (typeof gRemap === 'function') gRemap(); render(); }); }
+    store.set('lastTz', DEV_TZ, true);
+  } catch (e) {}
+}, 1500);
 const COLORS = ['#3f8f6f', '#3b6fd8', '#7a5cc8', '#d0518c', '#d2483c', '#e0892b', '#d9b42a', '#7d7a73'];
 const save = quiet => { const ok = store.set('events', events, quiet); if (ok && typeof gSoon === 'function') gSoon(); return ok; };
 const L = () => T[lang];
@@ -1205,7 +1271,21 @@ function occursStart(e, t) {
   return false;
 }
 const isDone = (e, t) => e.repeat && e.repeat !== 'none' ? (e.doneDates || []).includes(iso(t)) : !!e.done;
-function on(t) { return events.filter(e => occursOn(e, t)).sort((a, b) => (a.time || '').localeCompare(b.time || '')); }
+// výskyt události v den t, jak ho vidíš ve svém pásmu: událost z jiného pásma se posune o rozdíl, třeba i na jiný den
+function dispOcc(e, t) {
+  const z = evTz(e), dz = dispTz();
+  if (!z || z === dz) return occursOn(e, t) ? e : null;
+  for (const k of [0, -1, 1]) {
+    const s = t + k * DAY; if (!occursStart(e, s)) continue;
+    const p = tzParts(dz, wallMs(z, s, mins(e.time))); if (p.day !== t) continue;
+    if (k === 0 && p.min === mins(e.time)) return e;
+    const len = e.end ? (mins(e.end) - mins(e.time) + 1440) % 1440 : 0;
+    return { ...e, time: hhmm(p.min), end: e.end ? hhmm((p.min + len) % 1440) : '', _z: z };
+  }
+  return null;
+}
+const tzShift = e => { const z = evTz(e); return !!z && z !== dispTz() && tzOff(z, Date.now()) !== tzOff(dispTz(), Date.now()); };
+function on(t) { const out = []; for (const e of events) { const x = dispOcc(e, t); if (x) out.push(x); } return out.sort((a, b) => (a.time || '').localeCompare(b.time || '')); }
 function holOn(t) { // seznam dnů ze zapnutých skupin, bez duplicit (MDŽ, Den učitelů)
   const list = holidaysOf(yearOf(t))[iso(t)] || [], seen = new Set(), out = [];
   for (const h of list) {
@@ -1469,7 +1549,7 @@ function openQuick(prefill = '') {
     ev.preventDefault(); upd();
     if (!r || !r.title || r.bad) { inp.focus(); $('qPrev').classList.add('shake'); setTimeout(() => $('qPrev').classList.remove('shake'), 500); return; }
     if (r.issue) { openEvent(seed()); setTimeout(() => { const er = $('err'); if (er) er.textContent = l.qRangeTime; }, 50); return; }
-    const ev2 = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), doneDates: [], color: '', note: '', remind: '', days: 1, done: false, ...seed(), weekBasis: r.repeat === 'weekly' ? 'greg' : undefined };
+    const ev2 = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), doneDates: [], color: '', note: '', remind: '', days: 1, done: false, ...seed(), weekBasis: r.repeat === 'weekly' ? 'greg' : undefined, ...(r.time && r.kind !== 'task' ? { tz: dispTz() } : {}) };
     events.push(ev2);
     if (!save(true)) { events.pop(); $('qPrev').insertAdjacentHTML('beforeend', `<div class="qnote err">${esc(l.saveFailForm)}</div>`); return; }
     store.set('hintDayDone', true); closeSheet();
@@ -1833,18 +1913,18 @@ function checkReminders() {
   const nowMs = Date.now(), base = new Date(); base.setHours(0, 0, 0, 0);
   // hlídá tak daleko dopředu, jak daleko sahá nejdelší nastavené připomenutí (nejvýš rok)
   const ahead = Math.min(370, events.reduce((mx, e) => e.remind === '' || e.remind == null ? mx : Math.max(mx, Math.ceil((+e.remind || 0) / 1440) + 1), 1));
-  for (let i = -1; i <= ahead; i++) {
+  for (let i = -2; i <= ahead; i++) {
     const loc = new Date(base); loc.setDate(base.getDate() + i);
     const t = Date.UTC(loc.getFullYear(), loc.getMonth(), loc.getDate());
     for (const e of events) {
       if (e.remind === '' || e.remind == null || !e.date || !occursStart(e, t)) continue;
-      const [h, m] = (e.time || '09:00').split(':').map(Number);
-      const start = new Date(loc.getFullYear(), loc.getMonth(), loc.getDate(), h, m).getTime();
+      const [h, m] = (e.time || '09:00').split(':').map(Number), z = evTz(e);
+      const start = z ? wallMs(z, t, h * 60 + m) : new Date(loc.getFullYear(), loc.getMonth(), loc.getDate(), h, m).getTime();
       const trig = start - (+e.remind || 0) * 60000; // celodenní události se počítají od 9:00
       const key = `${e.id}|${iso(t)}|${e.remind}`;
       if (nowMs >= trig && nowMs < start + 3600000 && !fired.includes(key)) {
         fired.push(key); fired = fired.slice(-300); store.set('fired', fired);
-        const msg = `${e.title} – ${e.time ? e.time + ', ' : ''}${dateMain(t)}`;
+        const lp = z ? tzParts(dispTz(), start) : null, msg = `${e.title} – ${e.time ? (lp ? hhmm(lp.min) : e.time) + ', ' : ''}${dateMain(lp ? lp.day : t)}`;
         toast(`${L().reminderNow}: ${msg}`);
         try { if ('Notification' in window && Notification.permission === 'granted') new Notification(L().reminderNow, { body: msg }); } catch (err) {}
       }
@@ -2049,6 +2129,7 @@ function openEvent(seed, existing) {
   const repOpts = (sel, tt) => { optDate = tt; return repList().map(([v, n]) => `<option value="${v}" ${sel === v ? 'selected' : ''}>${n}</option>`).join(''); };
   let color = e.color || '';
   const isRep = e.repeat && e.repeat !== 'none';
+  const tz0 = e.time && (existing || 'tz' in e) ? evTz(e) : dispTz(); // dřívější události bez pásma zůstanou „stejný čas všude“
   const sh = openSheet(`
     <form id="evForm">
       <div class="top"><button type="button" class="ghost" data-act="close" aria-label="${l.close}">${ico('close')}</button>
@@ -2065,6 +2146,12 @@ function openEvent(seed, existing) {
         <label class="f">${l.from}<input name="time" type="time" value="${esc(isHm(e.time) ? e.time : '09:00')}"></label>
         <label class="f"><span>${l.to} <small class="qs" id="endNext" hidden>(${l.nextDay})</small></span><input name="end" type="time" value="${esc(isHm(e.end) ? e.end : isHm(e.time) ? hhmm((mins(e.time) + 60) % 1440) : '10:00')}"></label>
       </div>
+      <div class="tzrow" id="tzRow" ${e.time && e.kind !== 'task' ? '' : 'hidden'}>
+        <label class="tzsel">${ico('globe', 15)}<select name="tz" aria-label="${TZL[lang].label}">${tzOptions(tz0, TZL[lang].float)}</select></label>
+        <button type="button" class="ghost" id="tzInfoB" aria-label="${TZL[lang].label}" style="padding:2px 8px;font-size:15px">ⓘ</button>
+      </div>
+      <div class="msg" id="tzInfo" hidden>${TZL[lang].info}</div>
+      <div class="msg qs" id="tzHere" hidden></div>
       ${dateFields(t)}
       <div class="row" id="durRow" ${e.time ? 'hidden' : ''}><label class="f">${l.duration}<select name="days">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${(e.days || 1) === i + 1 ? 'selected' : ''}>${l.dayN(i + 1)}</option>`).join('')}</select></label></div>
       <div class="msg" id="untilMsg"></div>
@@ -2118,7 +2205,7 @@ function openEvent(seed, existing) {
     else if (units.some(([m]) => m === selU)) f.rmU.value = selU;
     $('rmCustom').hidden = !isCustom;
   };
-  const read = bindDateFields(f, tt => { showWhen(tt); updUntil(); });
+  const read = bindDateFields(f, tt => { showWhen(tt); updUntil(); try { updTz(); } catch (er) {} });
   showWhen(read()); fillRemind(); updUntil();
   f.days.onchange = updUntil;
   f.remind.onchange = () => { $('rmNote').hidden = f.remind.value === ''; $('rmCustom').hidden = f.remind.value !== 'custom'; };
@@ -2128,12 +2215,23 @@ function openEvent(seed, existing) {
     catch (err) { m.className = 'msg'; m.textContent = `${l.copyFail} ${txt}`; }
   };
   f.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
-    kind = b.dataset.kind; f.querySelectorAll('[data-kind]').forEach(x => x.classList.toggle('on', x === b));
+    kind = b.dataset.kind; f.querySelectorAll('[data-kind]').forEach(x => x.classList.toggle('on', x === b)); if (typeof updTz === 'function') setTimeout(updTz, 0);
     $('nodateWrap').hidden = kind !== 'task';
     if (kind !== 'task') { f.nodate.checked = false; $('dateBlock').hidden = false; $('repWrap').hidden = false; }
   });
   f.nodate.onchange = () => { $('dateBlock').hidden = f.nodate.checked; $('repWrap').hidden = f.nodate.checked; };
-  f.allday.onchange = () => { $('times').hidden = f.allday.checked; $('durRow').hidden = !f.allday.checked; fillRemind(); updUntil(); };
+  const updTz = () => { // u události v jiném pásmu ukáže, kolik to bude u tebe
+    $('tzRow').hidden = f.allday.checked || kind === 'task';
+    const z = f.tz.value, el = $('tzHere'), tt = $('tzRow').hidden || !z || z === dispTz() ? null : read();
+    if (tt == null || !f.time.value) { el.hidden = true; return; }
+    const a = tzParts(dispTz(), wallMs(z, tt, mins(f.time.value))), len = f.end.value ? (mins(f.end.value) - mins(f.time.value) + 1440) % 1440 : 60;
+    el.textContent = TZL[lang].atYou(tzName(dispTz()), `${hhmm(a.min)}–${hhmm((a.min + len) % 1440)}${a.day !== tt ? ', ' + dateMain(a.day, false) : ''}`); el.hidden = false;
+  };
+  f.tz.addEventListener('pointerdown', () => tzFillAll(f.tz)); f.tz.addEventListener('focus', () => tzFillAll(f.tz));
+  f.tz.addEventListener('change', updTz); f.time.addEventListener('change', updTz); f.end.addEventListener('change', updTz); f.addEventListener('change', ev => { if (ev.target.closest && ev.target.closest('#dateBlock')) updTz(); });
+  $('tzInfoB').onclick = () => { $('tzInfo').hidden = !$('tzInfo').hidden; };
+  f.allday.onchange = () => { $('times').hidden = f.allday.checked; $('durRow').hidden = !f.allday.checked; fillRemind(); updUntil(); updTz(); };
+  setTimeout(updTz, 0);
   f.querySelectorAll('[data-color]').forEach(b => b.onclick = () => {
     color = color === b.dataset.color ? '' : b.dataset.color;
     f.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('on', x.dataset.color === color));
@@ -2171,6 +2269,7 @@ function openEvent(seed, existing) {
     const weekBasis = repVal === 'iweekly' ? 'ideal' : repeat === 'weekly' ? (oldWeekly && existing.weekBasis ? existing.weekBasis : 'greg') : undefined;
     const data = { title, kind, color, note: f.note.value.trim(), date: iso(tt), repeat, weekBasis,
       time: f.allday.checked ? '' : f.time.value, end: f.allday.checked ? '' : f.end.value,
+      tz: f.allday.checked || kind === 'task' || !tzValid(f.tz.value) ? undefined : f.tz.value,
       days: f.allday.checked ? +f.days.value : 1, remind: f.remind.value === '' ? '' : f.remind.value === 'custom' ? Math.max(1, Math.round(+f.rmN.value || 1)) * +f.rmU.value : +f.remind.value };
     if (data.remind !== '' && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission().catch(() => {}); } catch (err) {} }
     if (noDate) Object.assign(data, { date: '', time: '', end: '' });
@@ -2488,7 +2587,8 @@ function icsAlarm(e) {
 function icsBlock(uid, e, t, rule, stamp) {
   const r = ['BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + stamp, 'SUMMARY:' + icsEsc(e.title)];
   if (e.time) {
-    const s = mins(e.time), en = e.end && mins(e.end) > s ? mins(e.end) : s + 60, at = m => `${icsDay(t + Math.floor(m / 1440) * DAY)}T${hhmm(m % 1440).replace(':', '')}00`;
+    const z = typeof evTz === 'function' ? evTz(e) : '', s = mins(e.time), en = e.end && mins(e.end) > s ? mins(e.end) : s + 60;
+    const at = z ? m => new Date(wallMs(z, t, m)).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z') : m => `${icsDay(t + Math.floor(m / 1440) * DAY)}T${hhmm(m % 1440).replace(':', '')}00`;
     r.push('DTSTART:' + at(s), 'DTEND:' + at(en));
   } else r.push('DTSTART;VALUE=DATE:' + icsDay(t), 'DTEND;VALUE=DATE:' + icsDay(t + (e.days > 1 ? e.days : 1) * DAY));
   if (rule) r.push('RRULE:' + rule);
@@ -2651,7 +2751,7 @@ function cleanBackup(p) {
   const REP = ['none', 'daily', 'weekly', 'every7', 'monthly', 'yearly', 'gmonthly', 'gyearly'];
   const ids = new Set();
   const evs = list.map(x => { let id = String(x.id || '').replace(/[^\w-]/g, ''); if (!id || ids.has(id)) id = Math.random().toString(36).slice(2); ids.add(id);
-    return { ...x, id, title: x.title, note: typeof x.note === 'string' ? x.note : '', kind: x.kind === 'task' ? 'task' : 'event', color: /^#[0-9a-f]{6}$/i.test(x.color) ? x.color : '', time: tm(x.time), end: tm(x.end), days: Math.min(31, Math.max(1, Math.round(+x.days) || 1)), repeat: REP.includes(x.repeat) ? x.repeat : 'none', remind: x.remind === '' || x.remind == null || !Number.isFinite(+x.remind) ? '' : +x.remind, doneDates: Array.isArray(x.doneDates) ? x.doneDates.filter(d => typeof d === 'string') : [] }; });
+    return { ...x, id, title: x.title, note: typeof x.note === 'string' ? x.note : '', kind: x.kind === 'task' ? 'task' : 'event', color: /^#[0-9a-f]{6}$/i.test(x.color) ? x.color : '', time: tm(x.time), end: tm(x.end), days: Math.min(31, Math.max(1, Math.round(+x.days) || 1)), repeat: REP.includes(x.repeat) ? x.repeat : 'none', remind: x.remind === '' || x.remind == null || !Number.isFinite(+x.remind) ? '' : +x.remind, doneDates: Array.isArray(x.doneDates) ? x.doneDates.filter(d => typeof d === 'string') : [], tz: tzValid(x.tz) ? x.tz : undefined }; });
   const names = Array.isArray(p.names) ? p.names.filter(n => n && typeof n.name === 'string').map(n => ({ name: n.name, who: typeof n.who === 'string' ? n.who : '', star: !!n.star })) : null;
   const bdays = Array.isArray(p.bdays) ? p.bdays.filter(b => b && typeof b.name === 'string' && typeof b.md === 'string' && day('2024-' + b.md)).map(b => ({ name: b.name, md: b.md, year: Number.isInteger(b.year) ? b.year : null, star: !!b.star })) : null;
   return { evs, names, bdays, settings: p.settings && typeof p.settings === 'object' ? Object.entries(p.settings).filter(([k, v]) => Object.hasOwn(BK_KEYS, k) && BK_KEYS[k](v)) : [] };
@@ -2673,12 +2773,11 @@ setInterval(rollDay, 30000);
 // Zápis: vlastní události jdou do samostatného kalendáře „Kalendář 13 × 28“, hlavní kalendář se nepřepisuje.
 const GCLIENT = '750524060536-biufokp9c689tr07k9bajj479vtga6ah.apps.googleusercontent.com';
 const GSCOPES = ['https://www.googleapis.com/auth/calendar.readonly', 'https://www.googleapis.com/auth/calendar.app.created'];
-const GAPI = 'https://www.googleapis.com/calendar/v3';
+const GAPI = 'https://www.googleapis.com/calendar/v3', GOWN = 'Kalendář 13 × 28';
 // Malý server (Vercel) drží tajný klíč Googlu: z jednorázového kódu udělá dlouhodobé přihlášení, které aplikace dostane
 // zašifrované, a z něj pak kdykoli vydá nový hodinový přístup bez okna Googlu.
 const GSERVER = 'https://kalendar13x28-sync.vercel.app/api/google';
 const gBlob = () => { try { return localStorage.getItem('k13.grt') || ''; } catch (e) { return ''; } };
-const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Prague'; } catch (e) { return 'Europe/Prague'; } })();
 const G = { token: null, exp: 0, busy: false, err: '', pushT: null, cals: store.get('gcals', []) };
 let gSet = store.get('gset', null); // { on, cals: [id], push, own, last }
 try { const t = JSON.parse(localStorage.getItem('k13.gtok') || 'null'); if (t && t.e > Date.now() + 60000) { G.token = t.t; G.exp = t.e; } } catch (e) {}
@@ -2751,15 +2850,27 @@ function gMap(it, cal) {
     const a = fromIso(it.start.date), b = it.end && it.end.date ? fromIso(it.end.date) : a + DAY; if (a == null) return null;
     return { ...base, date: iso(a), time: '', end: '', days: Math.max(1, Math.min(366, Math.round(((b ?? a + DAY) - a) / DAY))) };
   }
-  const st = new Date(it.start.dateTime), en = new Date((it.end && it.end.dateTime) || st.getTime() + 3600000); if (isNaN(st)) return null;
-  const day = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()), hm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  return { ...base, date: iso(day(st)), time: hm(st), end: isNaN(en) ? '' : hm(en) };
+  const w = gWhen(it.start.dateTime, it.end && it.end.dateTime); if (!w) return null;
+  return { ...base, ...w, gs: String(it.start.dateTime).slice(0, 40), ge: String((it.end && it.end.dateTime) || '').slice(0, 40) };
+}
+function gWhen(sIso, eIso) { // čas z Googlu na hodiny v pásmu kalendáře
+  const st = Date.parse(sIso); if (isNaN(st)) return null;
+  let en = Date.parse(eIso || ''); if (isNaN(en)) en = st + 3600000;
+  const a = tzParts(dispTz(), st), b = tzParts(dispTz(), en);
+  return { date: iso(a.day), time: hhmm(a.min), end: hhmm(b.min) };
+}
+function gRemap() { // po změně pásma kalendáře se události z Googlu přepočítají bez stahování
+  const c = store.get('gcache', null); if (!c || !Array.isArray(c.items)) return;
+  c.items = c.items.map(x => x && x.gs ? (gWhen(x.gs, x.ge) ? { ...x, ...gWhen(x.gs, x.ge) } : null) : x).filter(Boolean);
+  store.set('gcache', c, true); mergeG(gCached());
 }
 function mergeG(items) { events = events.filter(e => !e.g).concat(gSet && gSet.on ? items : []); }
 function gCached() { const c = store.get('gcache', null); return c && Array.isArray(c.items) ? c.items.filter(x => x && x.g && typeof x.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && (!x.time || isHm(x.time))).map(x => ({ ...x, color: cssC(x.color), id: String(x.id).replace(/[^\w-]/g, '') })) : []; }
 async function gPull() {
   const list = await gFetch('/users/me/calendarList?minAccessRole=reader&maxResults=250');
   G.cals = (list.items || []).map(c => ({ id: c.id, name: c.summaryOverride || c.summary || '', color: c.backgroundColor || '', primary: !!c.primary }));
+  // na novém telefonu najde dřívější kalendář „Kalendář 13 × 28“, aby nevznikl druhý
+  if (!gSet.own) { const oc = (list.items || []).find(c => c.accessRole === 'owner' && c.summary === GOWN && /calendar13x28/.test(c.description || '')); if (oc) { gSet.own = oc.id; gSet.pushed = {}; } }
   store.set('gcals', G.cals);
   if (!Array.isArray(gSet.cals)) gSet.cals = G.cals.filter(c => c.primary).map(c => c.id);
   { const pr = G.cals.find(c => c.primary); if (pr && /@/.test(pr.id)) gSet.email = pr.id; }
@@ -2775,6 +2886,73 @@ async function gPull() {
   }
   store.set('gcache', { at: Date.now(), items: out });
   mergeG(out);
+  await gRestore();
+}
+// Záloha v Google: každá odeslaná událost nese i úplnou kopii svých dat. Události z kalendáře „Kalendář 13 × 28“,
+// které aplikace nezná a nikdy je neodeslala (nový telefon, smazaná data prohlížeče), se vrátí zpět.
+function gPack(e) {
+  const { g, gl, gcal, gs, ge, _z, ...x } = e;
+  if (typeof x.note === 'string' && x.note.length > 8000) x.note = x.note.slice(0, 8000);
+  if (Array.isArray(x.doneDates)) x.doneDates = x.doneDates.slice(-200);
+  return x;
+}
+function gUnpack(it) {
+  const p = it && it.extendedProperties && it.extendedProperties.private, n = p ? Math.min(40, Math.floor(+p.k13n) || 0) : 0; if (!n || !p.k13) return null;
+  let s = ''; for (let i = 0; i < n; i++) s += typeof p['k13d' + i] === 'string' ? p['k13d' + i] : '';
+  try { const d = JSON.parse(s); return d && typeof d === 'object' && !Array.isArray(d) && String(d.id) === p.k13 ? d : null; } catch (e) { return null; }
+}
+const gSig = e => JSON.stringify([2, gPack(e), evTz(e) || dispTz()]);
+// Změna v Google → aplikace: název, poznámka, den a čas hlavní události. Jednotlivý výskyt opakované události
+// upravený jen v Google zůstane jen v Google (aplikace výjimky z opakování nezná).
+function gPatch(it, e) {
+  const p = { title: String(it.summary || '').trim().slice(0, 300) || e.title,
+    note: typeof it.description === 'string' ? it.description.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim().slice(0, 8000) : '' };
+  if (it.start && it.start.date) {
+    const a = fromIso(it.start.date), b = it.end && it.end.date ? fromIso(it.end.date) : null; if (a == null) return null;
+    Object.assign(p, { date: iso(a), time: '', end: '', tz: undefined, days: Math.max(1, Math.min(31, Math.round(((b ?? a + DAY) - a) / DAY))) });
+  } else if (it.start && it.start.dateTime) {
+    const z = tzValid(it.start.timeZone) ? it.start.timeZone : evTz(e) || dispTz(), st = Date.parse(it.start.dateTime); if (isNaN(st)) return null;
+    let en = Date.parse((it.end && it.end.dateTime) || ''); if (isNaN(en) || en <= st) en = st + 3600000;
+    const a = tzParts(z, st), b = tzParts(z, en);
+    Object.assign(p, { date: iso(a.day), time: hhmm(a.min), end: hhmm(b.min), days: 1, tz: !evTz(e) && z === dispTz() ? undefined : z });
+  } else return null;
+  return p;
+}
+async function gRestore() {
+  G.restored = 0; G.fromG = 0;
+  if (!gSet.own || !gSet.push) return;
+  const rec = new Map(), alive = new Map(); let page = '', full = true;
+  try {
+    do {
+      const r = await gFetch(`/calendars/${encodeURIComponent(gSet.own)}/events?maxResults=2500&showDeleted=true${page ? '&pageToken=' + encodeURIComponent(page) : ''}`);
+      for (const it of r.items || []) {
+        if (!it || it.status === 'cancelled' || it.recurringEventId) continue; // smazané a upravené jednotlivé výskyty
+        alive.set(String(it.id), it);
+        const d = gUnpack(it); if (d && !rec.has(d.id)) rec.set(d.id, d);
+      }
+      page = r.nextPageToken || ''; if (page && alive.size >= 6000) { full = false; break; }
+    } while (page);
+  } catch (er) { if (er.code === 404 || er.code === 403) return; throw er; } // kalendář smazaný v Google: založí se znovu
+  const have = new Set(events.map(e => e.id)), known = gSet.pushed || {}, add = [], gone = [];
+  // 1) obnova: události, které aplikace nezná a nikdy neodeslala
+  for (const d of rec.values()) {
+    if (have.has(d.id) || known[d.id]) continue; // známá, nebo ji uživatel v aplikaci smazal a smazání teprve odejde
+    const c = cleanBackup([d]); if (c && c.evs[0] && c.evs[0].id === d.id) add.push(c.evs[0]);
+  }
+  // 2) změny a smazání provedené v Google; když je událost mezitím změněná i v aplikaci, platí aplikace
+  let changed = false;
+  for (const e of events) {
+    const k = known[e.id]; if (e.g || !k || !Array.isArray(k.ids) || !k.ids.length || k.sig !== gSig(e)) continue;
+    if (full && alive.size && k.ids.every(id => !alive.has(id))) { gone.push(e); continue; }
+    const it = alive.get(gEid(e.id)); if (!it || !k.gu || it.updated === k.gu) continue;
+    const p = gPatch(it, e); k.gu = it.updated;
+    if (!p || Object.keys(p).every(f => (p[f] ?? '') === (e[f] ?? ''))) continue;
+    Object.assign(e, p); if (p.tz === undefined) delete e.tz; changed = true; G.fromG++;
+  }
+  if (gone.length) { const ids = new Set(gone.map(e => e.id)); events = events.filter(e => !ids.has(e.id)); changed = true; G.gone = gone; }
+  if (add.length) { events.push(...add); changed = true; G.restored = add.length; }
+  if (changed) store.set('events', events, true);
+  gSaveSet();
 }
 // Opakování: běžná pravidla Google zná. Opakování podle 13 × 28 se převede na „každý rok v tyto dny roku“,
 // protože den v roce je u 13 × 28 každý rok stejný (dny navíc jsou až na konci roku).
@@ -2795,11 +2973,14 @@ function gRule(e) {
 }
 const gEid = id => 'k13' + [...String(id)].map(ch => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('').slice(0, 900);
 function gBody(e, t) {
-  const b = { summary: e.title, description: e.note || '', extendedProperties: { private: { k13: e.id } } };
+  const priv = { k13: e.id }, dat = JSON.stringify(gPack(e)); let n = 0;
+  for (let i = 0; i < dat.length && n < 40; i += 1000, n++) priv['k13d' + n] = dat.slice(i, i + 1000);
+  priv.k13n = String(n);
+  const b = { status: 'confirmed', summary: e.title, description: e.note || '', extendedProperties: { private: priv } }, z = evTz(e) || dispTz();
   if (e.time) {
     const s = mins(e.time), en = e.end && mins(e.end) !== s ? (mins(e.end) > s ? mins(e.end) : mins(e.end) + 1440) : s + 60;
     const at = m => `${iso(t + Math.floor(m / 1440) * DAY)}T${hhmm(m % 1440)}:00`;
-    b.start = { dateTime: at(s), timeZone: TZ }; b.end = { dateTime: at(en), timeZone: TZ };
+    b.start = { dateTime: at(s), timeZone: z }; b.end = { dateTime: at(en), timeZone: z };
   } else { b.start = { date: iso(t) }; b.end = { date: iso(t + (e.days > 1 ? e.days : 1) * DAY) }; }
   const rm = e.remind === '' || e.remind == null ? null : (e.time ? +e.remind : +e.remind - 540); // celodenní připomínky aplikace počítají od 9:00
   b.reminders = rm != null && rm >= 0 && rm <= 40320 ? { useDefault: false, overrides: [{ method: 'popup', minutes: Math.round(rm) }] } : { useDefault: false, overrides: [] };
@@ -2807,24 +2988,24 @@ function gBody(e, t) {
 }
 async function gUpsert(cal, id, body) {
   const path = `/calendars/${encodeURIComponent(cal)}/events`;
-  try { await gFetch(`${path}/${id}`, { method: 'PUT', body: JSON.stringify(body) }); }
-  catch (er) { if (er.code !== 404) throw er; await gFetch(path, { method: 'POST', body: JSON.stringify({ ...body, id }) }); }
+  try { return await gFetch(`${path}/${id}`, { method: 'PUT', body: JSON.stringify(body) }); }
+  catch (er) { if (er.code !== 404) throw er; return gFetch(path, { method: 'POST', body: JSON.stringify({ ...body, id }) }); }
 }
 async function gDel(cal, id) { try { await gFetch(`/calendars/${encodeURIComponent(cal)}/events/${id}`, { method: 'DELETE' }); } catch (er) { if (er.code !== 404 && er.code !== 410) throw er; } }
 async function gOwnCal() {
   if (gSet.own) { try { await gFetch(`/calendars/${encodeURIComponent(gSet.own)}`); return gSet.own; } catch (er) { if (er.code !== 404 && er.code !== 403) throw er; } }
-  const c = await gFetch('/calendars', { method: 'POST', body: JSON.stringify({ summary: 'Kalendář 13 × 28', description: 'Události z aplikace Kalendář 13 × 28 (calendar13x28.github.io)', timeZone: TZ }) });
+  const c = await gFetch('/calendars', { method: 'POST', body: JSON.stringify({ summary: GOWN, description: 'Události z aplikace Kalendář 13 × 28 (calendar13x28.github.io)', timeZone: dispTz() }) });
   gSet.own = c.id; gSet.pushed = {}; gSaveSet(); return c.id;
 }
 async function gPush() {
   if (!gSet.push) return;
   const own = await gOwnCal(), was = gSet.pushed || {}, now = {};
   for (const e of events.filter(x => !x.g && x.kind !== 'task' && x.date)) {
-    const sig = JSON.stringify([e.title, e.note, e.date, e.time, e.end, e.days, e.repeat, e.weekBasis, e.remind, TZ]);
+    const sig = gSig(e);
     if (was[e.id] && was[e.id].sig === sig) { now[e.id] = was[e.id]; continue; }
-    const ids = [], start = fromIso(e.date); let rule = gRule(e);
+    const ids = [], start = fromIso(e.date); let rule = gRule(e), gu = '';
     if (rule) {
-      try { await gUpsert(own, gEid(e.id), { ...gBody(e, start), recurrence: rule.length ? rule : undefined }); ids.push(gEid(e.id)); }
+      try { const r = await gUpsert(own, gEid(e.id), { ...gBody(e, start), recurrence: rule.length ? rule : undefined }); ids.push(gEid(e.id)); gu = (r && r.updated) || ''; }
       catch (er) { if (er.code !== 400 || !rule.length || !/BYYEARDAY/.test(rule[0])) throw er; rule = null; } // pravidlo Google nevzal, pošlou se jednotlivé dny
     }
     if (!rule) {
@@ -2832,7 +3013,7 @@ async function gPush() {
       for (let t = from; t <= from + 366 * DAY; t += DAY) if (occursStart(e, t)) { const id = gEid(e.id) + 'd' + iso(t).replace(/-/g, ''); await gUpsert(own, id, gBody(e, t)); ids.push(id); }
     }
     for (const old of (was[e.id] && was[e.id].ids) || []) if (!ids.includes(old)) await gDel(own, old);
-    now[e.id] = { sig, ids }; gSet.pushed = { ...was, ...now }; gSaveSet();
+    now[e.id] = { sig, ids, gu }; gSet.pushed = { ...was, ...now }; gSaveSet();
   }
   for (const id of Object.keys(was)) if (!now[id]) for (const gid of was[id].ids || []) await gDel(own, gid);
   gSet.pushed = now; gSaveSet();
@@ -2844,7 +3025,9 @@ async function gSync(tap) {
     try { await gAuthTap(); } catch (er) { G.err = String(er.message || er); gRefreshUi(); return; }
   }
   G.busy = true; G.err = ''; gRefreshUi();
-  try { await gPull(); await gPush(); gSet.last = Date.now(); if (gSet.push) gSet.dirty = false; gSaveSet(); }
+  try { await gPull(); await gPush(); gSet.last = Date.now(); if (gSet.push) gSet.dirty = false; gSaveSet(); const t = TZL[lang];
+    if (G.gone && G.gone.length) { const g = G.gone; G.gone = null; toast(t.goneG(g.length, g[0].title), L().undo, () => { for (const e of g) if (!events.some(x => x.id === e.id)) events.push(e); save(); render(); }); }
+    else if (G.restored) toast(t.restored(G.restored)); else if (G.fromG) toast(t.fromG(G.fromG)); }
   catch (er) { G.err = er.code === 401 ? 'auth' : String(er.message || er); }
   G.busy = false; render(); gRefreshUi();
 }
@@ -3169,7 +3352,14 @@ function renderDatePage() {
     <label class="dtoggle"><span>${l.roman}</span><input type="checkbox" class="tgl" data-opt="roman" ${roman ? 'checked' : ''}></label>
     <label class="f dpad" id="m7wrap" style="padding-left:16px;margin-bottom:4px" ${roman ? 'hidden' : ''}>${l.m7name}<input id="m7name" placeholder="${l.m7}" value="${esc(m7)}"></label>
     <div class="dsec">${l.dateInput}</div>
-    <label class="dtoggle"><span>${l.datePickOpt}</span><input type="checkbox" class="tgl" data-opt="datePick" ${dateManual ? '' : 'checked'}></label>`;
+    <label class="dtoggle"><span>${l.datePickOpt}</span><input type="checkbox" class="tgl" data-opt="datePick" ${dateManual ? '' : 'checked'}></label>
+    <div class="dsec">${TZL[lang].sec}</div>
+    <div class="dpad" style="padding:0 16px 8px"><label class="f"><span>${TZL[lang].set} <button type="button" class="ghost" id="tzSetInfoB" aria-label="${TZL[lang].set}" style="padding:0 6px;font-size:15px">ⓘ</button></span>
+      <select id="tzPrefS">${tzOptions(tzPref, TZL[lang].auto(tzLabel(DEV_TZ)))}</select></label>
+      <div class="msg" id="tzSetInfo" hidden>${TZL[lang].setInfo}</div></div>`;
+  { const s = $('tzPrefS'); s.addEventListener('pointerdown', () => tzFillAll(s)); s.addEventListener('focus', () => tzFillAll(s));
+    s.onchange = () => { tzPref = tzValid(s.value) ? s.value : ''; store.set('tzPref', tzPref); if (typeof gRemap === 'function') gRemap(); render(); if (typeof gSoon === 'function') gSoon(); };
+    $('tzSetInfoB').onclick = ev => { ev.preventDefault(); $('tzSetInfo').hidden = !$('tzSetInfo').hidden; }; }
   const m = $('m7name');
   if (m) m.oninput = e => { m7 = e.target.value.trim(); store.set('m7', m7); render(); };
 }
@@ -3488,6 +3678,7 @@ function startDrag(el, cell) {
   const id = el.dataset.mev || el.dataset.ev, ev = events.find(z => z.id === id); if (!ev) return;
   if (ev.g) { buzz(10); toast(L().gReadOnly); return; }
   if (ev.repeat && ev.repeat !== 'none') { buzz(10); toast(L().lpRep); return; }
+  if (view === 'day' && tzShift(ev)) { buzz(10); toast(TZL[lang].dragNo); return; }
   buzz(25);
   const r = el.getBoundingClientRect(), g = el.cloneNode(true);
   g.classList.add('dragghost'); g.style.cssText += `;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0`;

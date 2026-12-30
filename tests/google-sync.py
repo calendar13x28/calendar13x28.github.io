@@ -12,11 +12,13 @@ SITE = 'https://calendar13x28.github.io/'
 results = []
 check = lambda n, ok, d='': results.append((n, bool(ok), d))
 
-FAKE_GIS = """window.google = { accounts: { oauth2: {
-  initTokenClient: o => ({ requestAccessToken: () => setTimeout(() => o.callback({ access_token: 'tok-test', expires_in: 3600, scope: o.scope }), 30) }),
+FAKE_GIS = """window.__popups = 0; window.google = { accounts: { oauth2: {
+  initTokenClient: o => ({ requestAccessToken: () => { window.__popups++; setTimeout(() => o.callback({ access_token: 'tok-test', expires_in: 3600, scope: o.scope }), 30); } }),
+  initCodeClient: o => ({ requestCode: () => { window.__popups++; setTimeout(() => o.callback({ code: 'code-1' }), 30); } }),
   hasGrantedAllScopes: () => true, revoke: (t, cb) => cb && cb() } } };"""
 
 # napodobený Google Calendar API
+srv = {'refresh': 0, 'dead': False}
 state = {'cals': {'primary@x': {'summary': 'Roman', 'primary': True, 'backgroundColor': '#9fe1e7'}, 'prace@x': {'summary': 'Práce', 'backgroundColor': '#f83a22'}},
          'events': {'primary@x': {}, 'prace@x': {}}, 'log': [], 'bad_rule': False}
 state['events']['primary@x']['abc'] = {'id': 'abc', 'status': 'confirmed', 'summary': 'Zubař z Googlu', 'htmlLink': 'https://www.google.com/calendar/event?eid=abc',
@@ -53,6 +55,17 @@ def api(route):
         evs.pop(eid, None); return route.fulfill(status=204, body='')
     route.fulfill(status=400, json={'error': {'message': 'x'}})
 
+def server(route):  # napodobený server na Vercelu
+    req = route.request
+    if req.method == 'OPTIONS': return route.fulfill(status=204, headers={'Access-Control-Allow-Origin': SITE[:-1], 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST'})
+    b = json.loads(req.post_data or '{}'); h = {'Access-Control-Allow-Origin': SITE[:-1]}
+    scope = 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.app.created'
+    if b.get('action') == 'exchange': return route.fulfill(json={'access_token': 'tok-test', 'expires_in': 3600, 'scope': scope, 'blob': 'sealed-1'}, headers=h)
+    if b.get('action') == 'refresh':
+        if srv['dead'] or b.get('blob') != 'sealed-1': return route.fulfill(status=401, json={'error': 'invalid_grant'}, headers=h)
+        srv['refresh'] += 1; return route.fulfill(json={'access_token': 'tok-test', 'expires_in': 3600, 'scope': scope}, headers=h)
+    route.fulfill(json={'ok': True}, headers=h)
+
 def serve(route):
     path = route.request.url[len(SITE):].split('?')[0].split('#')[0] or 'index.html'
     f = HTML if path == 'index.html' else os.path.join(ROOT, path)
@@ -75,6 +88,7 @@ with sync_playwright() as p:
     ctx.route(SITE + '**', serve)
     ctx.route('https://accounts.google.com/gsi/client', lambda r: r.fulfill(body=FAKE_GIS, content_type='text/javascript'))
     ctx.route('https://www.googleapis.com/calendar/v3/**', api)
+    ctx.route('https://kalendar13x28-sync.vercel.app/**', server)
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.clock.install(time='2027-01-03T10:00:00+01:00')
     pg.goto(SITE)
@@ -155,15 +169,31 @@ with sync_playwright() as p:
 
     # 6b) přihlášení vypršelo (po hodině): uložení události ťuknutím přihlášení obnoví a událost odešle
     pg.evaluate("closeSheet()"); pg.wait_for_timeout(400); pg.clock.fast_forward(3700 * 1000); pg.wait_for_timeout(300)
-    pg.click('#fab'); pg.wait_for_timeout(500); pg.fill('[name=evtitle]', 'Po hodině'); pg.click('#evForm button[type=submit]'); pg.wait_for_timeout(4000)
+    pg.click('#fab'); pg.wait_for_timeout(500); pg.fill('[name=evtitle]', 'Po hodině'); pg.click('#evForm button[type=submit]'); pg.wait_for_timeout(8000)
     own = state['events'].get('own@x', {})
     check('po vypršení přihlášení se nová událost po uložení odeslala', any(e['summary'] == 'Po hodině' for e in own.values()), str([e['summary'] for e in own.values()][:5]))
     check('token je uložený i po zavření aplikace, ne v záloze', pg.evaluate("() => !!localStorage.getItem('k13.gtok')"))
+
+    # 6c) se serverem: po hodině se přístup obnoví sám, bez okna Googlu a bez ťuknutí
+    check('připojení přes server uložilo dlouhodobé přihlášení', pg.evaluate("() => localStorage.getItem('k13.grt')") == 'sealed-1')
+    pop0 = pg.evaluate("window.__popups"); pg.clock.fast_forward(3700 * 1000); pg.wait_for_timeout(300)
+    pb = ctx.new_page(); pb.goto(SITE); pb.wait_for_timeout(600)
+    pb.evaluate("() => { const ev = JSON.parse(localStorage.getItem('k13.events')); ev.push({ id: 'm9', title: 'Bez ťuknutí', kind: 'event', date: '2027-01-09', time: '08:00', end: '09:00', repeat: 'none', days: 1, remind: '', color: '', note: '', done: false, doneDates: [] }); localStorage.setItem('k13.events', JSON.stringify(ev)); }")
+    pb.close(); pg.wait_for_timeout(300); pg.clock.fast_forward(6 * 60 * 1000); pg.wait_for_timeout(3000)  # průběžná synchronizace po 5 minutách
+    own = state['events'].get('own@x', {})
+    check('po hodině se synchronizace obnovila sama přes server', srv['refresh'] >= 1 and any(e['summary'] == 'Bez ťuknutí' for e in own.values()), f"refresh={srv['refresh']}")
+    check('obnova proběhla bez okna Googlu', pg.evaluate("window.__popups") == pop0)
+    srv['dead'] = True; pg.clock.fast_forward(3700 * 1000); pg.wait_for_timeout(300); pg.clock.fast_forward(6 * 60 * 1000); pg.wait_for_timeout(2000)
+    pg.evaluate("openGoogle()"); pg.wait_for_timeout(300)
+    check('po 7 dnech (Google přihlášení zruší) aplikace řekne, co udělat', '7 dní' in pg.inner_text('#gStat'), pg.inner_text('#gStat'))
+    srv['dead'] = False; pg.click('#gSyncB'); pg.wait_for_timeout(2500)
+    check('jedno ťuknutí přihlášení obnoví', pg.evaluate("() => localStorage.getItem('k13.grt')") == 'sealed-1' and 'Naposledy' in pg.inner_text('#gStat'), pg.inner_text('#gStat'))
+    pg.evaluate("closeSheet()"); pg.wait_for_timeout(300)
     # 7) odpojení
     pg.evaluate("openGoogle()"); pg.wait_for_timeout(300); pg.click('#gOffB'); pg.wait_for_timeout(400)
     pg.evaluate("closeSheet()"); pg.wait_for_timeout(300)
     gone = not pg.evaluate("() => [...document.querySelectorAll('[data-mev], [data-ev]')].some(c => /Googlu|Porada v práci|Hory/.test(c.textContent))")
-    check('po odpojení zmizí události z Googlu, vlastní zůstanou', gone and len(json.loads(pg.evaluate("localStorage.getItem('k13.events')"))) == 4)
+    check('po odpojení zmizí události z Googlu, vlastní zůstanou', gone and len(json.loads(pg.evaluate("localStorage.getItem('k13.events')"))) == 5)
     check('žádná chyba skriptu', not errs, str(errs))
     b.close()
 

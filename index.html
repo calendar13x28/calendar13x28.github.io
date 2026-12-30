@@ -14,7 +14,7 @@
 <script>
 // Bezpečnostní pravidla prohlížeče jen na vlastní adrese aplikace (v náhledu by vadila hostitelskému prostředí)
 if (location.hostname.endsWith('github.io')) { const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-  m.content = "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://docs.google.com https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'self' https://docs.google.com";
+  m.content = "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://docs.google.com https://kalendar13x28-sync.vercel.app https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'self' https://docs.google.com";
   document.head.appendChild(m); }
 </script>
 <style>
@@ -648,6 +648,8 @@ const T = {
     gErr: m => `Synchronizace se nepovedla (${m}). Data v aplikaci zůstala beze změny.`, gLast: d => `Naposledy synchronizováno ${d}.`, gNever: 'Zatím nesynchronizováno.',
     gSyncNow: 'Synchronizovat teď', gShow: 'Zobrazit z Googlu', gPush: 'Posílat moje události do Googlu', gOffB: 'Odpojit Google', gOnB: 'Připojit Google Kalendář',
     gFrom: c => `Z Google Kalendáře${c ? ` · ${c}` : ''}. Upravit ji jde v Googlu.`, gOpen: 'Otevřít v Google Kalendáři', gNoTitle: '(bez názvu)', gReadOnly: 'Událost z Googlu se upravuje v Google Kalendáři.',
+    gExpired: 'Dlouhodobé přihlášení do Googlu vypršelo (v testovacím režimu Googlu platí 7 dní). Ťukni na Synchronizovat teď a potvrď Google.',
+    gOnce: 'Pro nepřetržitou synchronizaci ťukni jednou na Synchronizovat teď a potvrď Google.',
     gPending: 'Některé změny ještě nejsou v Googlu, přihlášení vypršelo. Ťukni na Synchronizovat teď.', gMenuWait: 'Čeká na odeslání',
     gHolNote: 'Svátky už aplikace ukazuje sama (Svátky a výročí v menu). Když tenhle kalendář zapneš, uvidíš je dvakrát, proto ho nech vypnutý.', gMenuOn: 'Připojeno', gMenuOff: 'Nepřipojeno', gProfOn: 'Propojeno s Google Kalendářem', gProfSub: 'Synchronizace ›',
     gInfo: 'Události z vybraných Google kalendářů uvidíš tady, jen ke čtení, upravují se v Googlu. Tvoje události z aplikace se posílají do samostatného kalendáře „Kalendář 13 × 28“ v tvém Google účtu, hlavní kalendář se nepřepisuje. Opakování podle 13 × 28 se do Googlu převede na běžná data. Připomínky z Googlu pak chodí i se zavřenou aplikací. Aplikace je zatím v testovacím režimu Googlu, proto Google při přihlášení upozorní, že ji neověřil.',
@@ -865,6 +867,8 @@ const T = {
     gErr: m => `Sync failed (${m}). Your data in the app was not changed.`, gLast: d => `Last synced ${d}.`, gNever: 'Not synced yet.',
     gSyncNow: 'Sync now', gShow: 'Show from Google', gPush: 'Send my events to Google', gOffB: 'Disconnect Google', gOnB: 'Connect Google Calendar',
     gFrom: c => `From Google Calendar${c ? ` · ${c}` : ''}. Edit it in Google.`, gOpen: 'Open in Google Calendar', gNoTitle: '(no title)', gReadOnly: 'Events from Google are edited in Google Calendar.',
+    gExpired: 'The long-term Google sign-in expired (in Google testing mode it lasts 7 days). Tap Sync now and confirm in Google.',
+    gOnce: 'For continuous sync, tap Sync now once and confirm in Google.',
     gPending: 'Some changes are not in Google yet, the sign-in expired. Tap Sync now.', gMenuWait: 'Waiting to send',
     gHolNote: 'The app already shows holidays itself (Holidays and anniversaries in the menu). If you turn this calendar on you will see them twice, so leave it off.', gMenuOn: 'Connected', gMenuOff: 'Not connected', gProfOn: 'Connected to Google Calendar', gProfSub: 'Sync ›',
     gInfo: 'Events from the Google calendars you pick appear here read-only, edit them in Google. Your events from the app go to a separate calendar “Kalendář 13 × 28” in your Google account, your main calendar is not overwritten. 13 × 28 repeats are converted to standard dates. Google reminders then arrive even with the app closed. The app is still in Google testing mode, so Google warns at sign-in that it has not verified it.',
@@ -2670,6 +2674,10 @@ setInterval(rollDay, 30000);
 const GCLIENT = '750524060536-biufokp9c689tr07k9bajj479vtga6ah.apps.googleusercontent.com';
 const GSCOPES = ['https://www.googleapis.com/auth/calendar.readonly', 'https://www.googleapis.com/auth/calendar.app.created'];
 const GAPI = 'https://www.googleapis.com/calendar/v3';
+// Malý server (Vercel) drží tajný klíč Googlu: z jednorázového kódu udělá dlouhodobé přihlášení, které aplikace dostane
+// zašifrované, a z něj pak kdykoli vydá nový hodinový přístup bez okna Googlu.
+const GSERVER = 'https://kalendar13x28-sync.vercel.app/api/google';
+const gBlob = () => { try { return localStorage.getItem('k13.grt') || ''; } catch (e) { return ''; } };
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Prague'; } catch (e) { return 'Europe/Prague'; } })();
 const G = { token: null, exp: 0, busy: false, err: '', pushT: null, cals: store.get('gcals', []) };
 let gSet = store.get('gset', null); // { on, cals: [id], push, own, last }
@@ -2681,6 +2689,32 @@ const loadGis = () => gisP || (gisP = new Promise((res, rej) => {
   const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
   sc.onload = () => res(); sc.onerror = () => { gisP = null; rej(new Error('gis')); }; document.head.appendChild(sc);
 }));
+function gTok(t, sec) { G.token = t; G.exp = Date.now() + (+sec || 3600) * 1000; try { localStorage.setItem('k13.gtok', JSON.stringify({ t: G.token, e: G.exp })); } catch (e) {} }
+async function gServer(body) {
+  const r = await fetch(GSERVER, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'server ' + r.status), { code: r.status }); return j;
+}
+async function gRefresh() { // tichá obnova přes server, bez ťuknutí
+  const b = gBlob(); if (!b) return false;
+  try { const j = await gServer({ action: 'refresh', blob: b }); gTok(j.access_token, j.expires_in); G.err = ''; return true; }
+  catch (er) { if (er.code === 401) { try { localStorage.removeItem('k13.grt'); } catch (e) {} G.err = 'expired'; } return false; }
+}
+async function gCodeAuth() { // po ťuknutí: Google dá jednorázový kód, server z něj udělá dlouhodobé přihlášení
+  await loadGis();
+  const code = await new Promise((res, rej) => {
+    const c = google.accounts.oauth2.initCodeClient({ client_id: GCLIENT, scope: GSCOPES.join(' '), ux_mode: 'popup', ...(gSet && gSet.email ? { login_hint: gSet.email } : {}),
+      callback: r => r.error ? rej(new Error(r.error)) : res(r.code), error_callback: e => rej(new Error((e && e.type) || 'popup')) });
+    c.requestCode();
+  });
+  const j = await gServer({ action: 'exchange', code });
+  if (!GSCOPES.every(sc => String(j.scope || '').includes(sc))) throw new Error('scope');
+  gTok(j.access_token, j.expires_in);
+  if (j.blob) try { localStorage.setItem('k13.grt', j.blob); } catch (e) {}
+  return G.token;
+}
+async function gAuthTap() { // přednost má cesta přes server; když není dostupný, staré hodinové přihlášení
+  try { return await gCodeAuth(); } catch (er) { if (er.code || /scope|access_denied|popup/.test(er.message)) throw er; return gAuth(); }
+}
 async function gAuth() { // musí běžet po ťuknutí, Google otevře své okno
   if (gOk()) return G.token;
   await loadGis();
@@ -2805,7 +2839,10 @@ async function gPush() {
 }
 async function gSync(tap) {
   if (!gSet || !gSet.on || G.busy) return;
-  if (!gOk()) { if (!tap) { G.err = 'auth'; gRefreshUi(); return; } try { await gAuth(); } catch (er) { G.err = String(er.message || er); gRefreshUi(); return; } }
+  if (!gOk() && !(await gRefresh())) {
+    if (!tap) { if (G.err !== 'expired') G.err = 'auth'; gRefreshUi(); return; }
+    try { await gAuthTap(); } catch (er) { G.err = String(er.message || er); gRefreshUi(); return; }
+  }
   G.busy = true; G.err = ''; gRefreshUi();
   try { await gPull(); await gPush(); gSet.last = Date.now(); if (gSet.push) gSet.dirty = false; gSaveSet(); }
   catch (er) { G.err = er.code === 401 ? 'auth' : String(er.message || er); }
@@ -2815,18 +2852,19 @@ function gSoon() {
   try {
     if (!(gSet && gSet.on && gSet.push)) return;
     gSet.dirty = true; gSaveSet();
-    if (gOk()) { clearTimeout(G.pushT); G.pushT = setTimeout(() => gSync(false), 4000); return; }
+    if (gOk() || gBlob()) { clearTimeout(G.pushT); G.pushT = setTimeout(() => gSync(false), 4000); return; }
     // přihlášení vypršelo: když změna vznikla ťuknutím, obnoví se hned (Google okno se otevře jen na chvilku)
     if (navigator.userActivation ? navigator.userActivation.isActive : false) gSync(true);
   } catch (e) {} // při startu ještě modul není načtený
 }
 async function gConnect() {
-  try { await gAuth(); } catch (er) { G.err = String(er.message || er); gRefreshUi(); return; }
+  try { await gAuthTap(); } catch (er) { G.err = String(er.message || er); gRefreshUi(); return; }
   gSet = { on: true, cals: null, push: true, own: gSet && gSet.own || '', pushed: gSet && gSet.own ? gSet.pushed || {} : {}, last: 0 }; gSaveSet();
   await gSync(true);
 }
 function gDisconnect() {
   try { if (G.token && window.google && google.accounts) google.accounts.oauth2.revoke(G.token, () => {}); } catch (e) {}
+  { const b = gBlob(); if (b) gServer({ action: 'revoke', blob: b }).catch(() => {}); try { localStorage.removeItem('k13.grt'); } catch (e) {} }
   G.token = null; G.exp = 0; try { localStorage.removeItem('k13.gtok'); } catch (e) {}
   gSet = gSet ? { ...gSet, on: false } : null; gSaveSet(); store.set('gcache', null); mergeG([]); render(); gRefreshUi();
 }
@@ -2834,8 +2872,10 @@ function gStatus() {
   const l = L();
   if (!gSet || !gSet.on) return l.gOff;
   if (G.busy) return l.gBusy;
-  if (G.err === 'auth' || (gSet.dirty && !gOk())) return gSet.dirty ? l.gPending : l.gNeedTap;
+  if (G.err === 'expired') return l.gExpired;
+  if (G.err === 'auth' || (gSet.dirty && !gOk() && !gBlob())) return gSet.dirty ? l.gPending : l.gNeedTap;
   if (G.err) return l.gErr(G.err);
+  if (!gBlob()) return l.gOnce;
   return gSet.last ? l.gLast(new Date(gSet.last).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-GB', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })) : l.gNever;
 }
 function gRefreshUi() { const st = $('gStat'); if (st) { st.textContent = gStatus(); st.className = 'msg' + (G.err ? ' err' : ''); } const b = $('gSyncB'); if (b) b.disabled = G.busy; }
@@ -2929,7 +2969,7 @@ function openBackup() {
       m.className = 'msg'; m.textContent = l.bkPreview(valid.evs.length, ds.length ? dayTitle(fromIso(ds[0])) : '', ds.length ? dayTitle(fromIso(ds[ds.length - 1])) : '', events.length);
       ev.target.dataset.armed = '1'; ev.target.textContent = l.bkSure; return;
     }
-    const keep = Object.keys(localStorage).filter(k => k.startsWith('k13.') && !k.includes('.corrupt.') && k !== 'k13.beforeRestore' && k !== 'k13.gtok').map(k => [k, localStorage.getItem(k)]);
+    const keep = Object.keys(localStorage).filter(k => k.startsWith('k13.') && !k.includes('.corrupt.') && k !== 'k13.beforeRestore' && k !== 'k13.gtok' && k !== 'k13.grt').map(k => [k, localStorage.getItem(k)]);
     if (!store.set('beforeRestore', keep, true)) { m.className = 'msg err'; m.textContent = IC[lang].full; return; } // bez odložení současného stavu se nic nepřepíše
     const parts = [['events', valid.evs], ...(valid.names ? [['names', valid.names]] : []), ...(valid.bdays ? [['bdays', valid.bdays]] : []), ...valid.settings];
     if (!parts.every(([k, v]) => store.set(k, v, true))) { for (const [k, v] of keep) try { localStorage.setItem(k, v); } catch (e) {} m.className = 'msg err'; m.textContent = IC[lang].full; ev.target.dataset.armed = ''; ev.target.textContent = l.bkRestore; return; }
@@ -3585,8 +3625,10 @@ if (hashNow() === 'z-artefaktu') {
 }
 if (!store.get('onboarded', false)) openOnb(0);
 if (storeIssues.length) setTimeout(() => toast(L().corruptMsg), 800);
-if (gSet && gSet.on) { mergeG(gCached()); render(); setTimeout(() => loadGis().catch(() => {}), 1500); if (gOk()) setTimeout(() => gSync(false), 1200); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && gSet && gSet.on && gOk() && Date.now() - (gSet.last || 0) > 5 * 60000) gSync(false); });
+if (gSet && gSet.on) { mergeG(gCached()); render(); setTimeout(() => loadGis().catch(() => {}), 1500); if (gOk() || gBlob()) setTimeout(() => gSync(false), 1200); }
+// průběžně: po návratu do aplikace a každých 5 minut, dokud je otevřená
+const gTick = () => { if (!document.hidden && gSet && gSet.on && (gOk() || gBlob()) && Date.now() - (gSet.last || 0) > 5 * 60000) gSync(false); };
+document.addEventListener('visibilitychange', gTick); setInterval(gTick, 60000);
 // změny z jiného okna nebo karty se hned převezmou, takže se okna navzájem nepřepíšou
 addEventListener('storage', ev => {
   if (!ev.key || !/^k13\.(events|bdays|names)$/.test(ev.key) || ev.newValue == null) return;

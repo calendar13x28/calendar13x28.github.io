@@ -648,7 +648,7 @@ const T = {
     gErr: m => `Synchronizace se nepovedla (${m}). Data v aplikaci zůstala beze změny.`, gLast: d => `Naposledy synchronizováno ${d}.`, gNever: 'Zatím nesynchronizováno.',
     gSyncNow: 'Synchronizovat teď', gShow: 'Zobrazit z Googlu', gPush: 'Posílat moje události do Googlu', gOffB: 'Odpojit Google', gOnB: 'Připojit Google Kalendář',
     gFrom: c => `Z Google Kalendáře${c ? ` · ${c}` : ''}. Upravit ji jde v Googlu.`, gOpen: 'Otevřít v Google Kalendáři', gNoTitle: '(bez názvu)', gReadOnly: 'Událost z Googlu se upravuje v Google Kalendáři.',
-    gMenuOn: 'Připojeno', gMenuOff: 'Nepřipojeno', gProfOn: 'Propojeno s Google Kalendářem', gProfSub: 'Synchronizace ›',
+    gHolNote: 'Svátky už aplikace ukazuje sama (Svátky a výročí v menu). Když tenhle kalendář zapneš, uvidíš je dvakrát, proto ho nech vypnutý.', gMenuOn: 'Připojeno', gMenuOff: 'Nepřipojeno', gProfOn: 'Propojeno s Google Kalendářem', gProfSub: 'Synchronizace ›',
     gInfo: 'Události z vybraných Google kalendářů uvidíš tady, jen ke čtení, upravují se v Googlu. Tvoje události z aplikace se posílají do samostatného kalendáře „Kalendář 13 × 28“ v tvém Google účtu, hlavní kalendář se nepřepisuje. Opakování podle 13 × 28 se do Googlu převede na běžná data. Připomínky z Googlu pak chodí i se zavřenou aplikací. Aplikace je zatím v testovacím režimu Googlu, proto Google při přihlášení upozorní, že ji neověřil.',
     nextDay: 'další den', qBadDate: d => `Datum ${d} neexistuje. Oprav ho, nic jsem neuložil.`,
     qRangeTime: 'Událost přes více dní jde zadat jen jako celodenní. Uprav to v podrobném zadání.',
@@ -864,7 +864,7 @@ const T = {
     gErr: m => `Sync failed (${m}). Your data in the app was not changed.`, gLast: d => `Last synced ${d}.`, gNever: 'Not synced yet.',
     gSyncNow: 'Sync now', gShow: 'Show from Google', gPush: 'Send my events to Google', gOffB: 'Disconnect Google', gOnB: 'Connect Google Calendar',
     gFrom: c => `From Google Calendar${c ? ` · ${c}` : ''}. Edit it in Google.`, gOpen: 'Open in Google Calendar', gNoTitle: '(no title)', gReadOnly: 'Events from Google are edited in Google Calendar.',
-    gMenuOn: 'Connected', gMenuOff: 'Not connected', gProfOn: 'Connected to Google Calendar', gProfSub: 'Sync ›',
+    gHolNote: 'The app already shows holidays itself (Holidays and anniversaries in the menu). If you turn this calendar on you will see them twice, so leave it off.', gMenuOn: 'Connected', gMenuOff: 'Not connected', gProfOn: 'Connected to Google Calendar', gProfSub: 'Sync ›',
     gInfo: 'Events from the Google calendars you pick appear here read-only, edit them in Google. Your events from the app go to a separate calendar “Kalendář 13 × 28” in your Google account, your main calendar is not overwritten. 13 × 28 repeats are converted to standard dates. Google reminders then arrive even with the app closed. The app is still in Google testing mode, so Google warns at sign-in that it has not verified it.',
     nextDay: 'next day', qBadDate: d => `The date ${d} does not exist. Fix it, nothing was saved.`,
     qRangeTime: 'An event over several days can only be all-day. Adjust it in the full form.',
@@ -2828,6 +2828,8 @@ function gStatus() {
   return gSet.last ? l.gLast(new Date(gSet.last).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-GB', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })) : l.gNever;
 }
 function gRefreshUi() { const st = $('gStat'); if (st) { st.textContent = gStatus(); st.className = 'msg' + (G.err ? ' err' : ''); } const b = $('gSyncB'); if (b) b.disabled = G.busy; }
+// kalendáře svátků z Googlu: svátky už aplikace ukazuje sama, zapnuté by byly dvakrát
+const gHol = c => /#holiday@group\.v\.calendar\.google\.com$/.test(c.id) || /svátky|holidays/i.test(c.name || '');
 function openGoogle() {
   const l = L(), on = gSet && gSet.on, cals = G.cals.filter(c => c.id !== (gSet && gSet.own));
   openSheet(`
@@ -2838,7 +2840,8 @@ function openGoogle() {
       ${on ? `
         <button class="primary" id="gSyncB">${l.gSyncNow}</button>
         ${cals.length ? `<h2 style="font-size:16px;margin:8px 0 0">${l.gShow}</h2>
-          ${cals.map((c, i) => `<label class="dtoggle"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${cssC(c.color) || 'var(--muted)'};margin-right:8px"></span>${esc(c.name)}</span><input type="checkbox" class="tgl" data-gcal="${i}" ${gSet.cals && gSet.cals.includes(c.id) ? 'checked' : ''}></label>`).join('')}` : ''}
+          ${cals.map((c, i) => `<label class="dtoggle"><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${cssC(c.color) || 'var(--muted)'};margin-right:8px"></span>${esc(c.name)}${gHol(c) ? ` <button class="ghost" data-ghi="${i}" aria-label="${l.gInfoL}" style="padding:0 6px;font-size:15px">ⓘ</button>` : ''}</span><input type="checkbox" class="tgl" data-gcal="${i}" ${gSet.cals && gSet.cals.includes(c.id) ? 'checked' : ''}></label>
+          ${gHol(c) ? `<div class="msg" id="ghi${i}" hidden>${l.gHolNote}</div>` : ''}`).join('')}` : ''}
         <label class="dtoggle"><span>${l.gPush}</span><input type="checkbox" class="tgl" id="gPushT" ${gSet.push ? 'checked' : ''}></label>
         <button class="ghost" id="gOffB">${l.gOffB}</button>`
       : `<button class="primary" id="gOnB">${l.gOnB}</button>`}
@@ -2847,8 +2850,10 @@ function openGoogle() {
   if (!on) { $('gOnB').onclick = async () => { await gConnect(); if ($('gOnB')) openGoogle(); }; return; }
   $('gSyncB').onclick = () => gSync(true);
   $('gPushT').onchange = ev => { gSet.push = ev.target.checked; gSaveSet(); if (gSet.push) gSync(true); };
+  $('sheet').querySelectorAll('[data-ghi]').forEach(b => b.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); const n = $('ghi' + b.dataset.ghi); n.hidden = !n.hidden; });
   $('sheet').querySelectorAll('[data-gcal]').forEach(cb => cb.onchange = () => {
-    const id = cals[+cb.dataset.gcal].id, set = new Set(gSet.cals || []); cb.checked ? set.add(id) : set.delete(id);
+    const c = cals[+cb.dataset.gcal], id = c.id, set = new Set(gSet.cals || []); cb.checked ? set.add(id) : set.delete(id);
+    if (cb.checked && gHol(c)) toast(l.gHolNote);
     gSet.cals = [...set]; gSaveSet(); gSync(true);
   });
   $('gOffB').onclick = () => { gDisconnect(); openGoogle(); };

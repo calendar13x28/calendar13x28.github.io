@@ -11,11 +11,17 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="13 × 28">
+<script>
+// Bezpečnostní pravidla prohlížeče jen na vlastní adrese aplikace (v náhledu by vadila hostitelskému prostředí)
+if (location.hostname.endsWith('github.io')) { const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
+  m.content = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://docs.google.com; object-src 'none'; base-uri 'none'; form-action 'self' https://docs.google.com";
+  document.head.appendChild(m); }
+</script>
 <style>
   :root {
     color-scheme: light dark;
     --bg: light-dark(#f6f4ef, #161615); --card: light-dark(#ffffff, #212120); --ink: light-dark(#1d1d1b, #ecebe6);
-    --muted: light-dark(#8a877f, #8f8c84); --line: light-dark(#e4e0d6, #34332f);
+    --muted: light-dark(#6f6c65, #a3a097); --line: light-dark(#e4e0d6, #34332f);
     --accent: light-dark(#2f5d50, #7fb7a4); --accent-ink: light-dark(#ffffff, #10201b); --accent-soft: light-dark(#e3ece8, #24332e); --oth: light-dark(#ebe7dd, #232322);
     --today: light-dark(#c8553d, #e07a5f); --task: light-dark(#6b5b95, #a594d1); --special: light-dark(#f1e6c8, #3a3424);
     --chip: light-dark(#d9e7e1, #2e4a41); --chip-task: light-dark(#e4def2, #3d3557); --chip-hol: light-dark(#f6dcd3, #4a2e27); --chip-nd: light-dark(#f3ead0, #43391f); --chip-sig: light-dark(#ebe8e1, #2f2e2b); --tgl-off: light-dark(#b9b5ac, #5a5853); --tgl-on: light-dark(#2e9e5b, #4cc27e); --chip-bd: light-dark(#f7dbe8, #4a2a3a);
@@ -83,7 +89,7 @@
   .cell.hol .num { color: var(--today); }
   :root { --fs: 1; }
   .num { font-weight: 650; font-size: calc(15px * var(--fs)); line-height: 1.2; text-align: center; }
-  .greg { font-size: calc(10px * var(--fs)); color: var(--muted); text-align: center; line-height: 1.1; } .greg.dim { opacity: .6; }
+  .greg { font-size: calc(10px * var(--fs)); color: var(--muted); text-align: center; line-height: 1.1; } .greg.dim { opacity: .8; }
   .chip { font-size: calc(11px * var(--fs)); line-height: 1.3; padding: 1px 4px; border-radius: 5px; background: var(--chip); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 1px; }
   .chip.task { background: var(--chip-task); }
   .chip .svgi { display: inline-block; vertical-align: -2px; margin-right: 2px; }
@@ -452,6 +458,7 @@
   @media (prefers-reduced-motion: reduce) { .drawer, .sheet { transition: none; } }
   .dtitle { font-size: 22px; font-weight: 650; padding: 4px 12px 14px; }
   .profile { display: flex; gap: 12px; align-items: center; padding: 10px 12px 14px; border-bottom: 1px solid var(--line); }
+  button.profile { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; font: inherit; color: inherit; cursor: pointer; }
   .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
     display: grid; place-items: center; font-size: 20px; font-weight: 650; flex: none; }
   .pname { font-weight: 600; }
@@ -551,7 +558,7 @@ const T = {
     wd: ['pondělí','úterý','středa','čtvrtek','pátek','sobota','neděle'], wdS: ['Po','Út','St','Čt','Pá','So','Ne'],
     m7: '7. měsíc', m7gen: '7. měsíce', monthN: n => `${n}. měsíc`, out1: 'Přestupný den', out2: 'Druhý přestupný den', outBoth: 'Přestupný víkend', out1s: 'PD', out2s: 'DPD', outBothS: 'PV',
     today: 'Dnes', month: 'Měsíc', day: 'Den', menu: 'Menu', prev: 'Předchozí', next: 'Další',
-    title: 'Kalendář 13 × 28', notSigned: 'Nepřihlášeno', notSignedSub: 'Napojení na Google Kalendář připravujeme',
+    title: 'Kalendář 13 × 28', notSigned: 'Data jsou jen v tomto zařízení', notSignedSub: 'Zálohovat ›',
     secAbout: 'O aplikaci', aboutT: 'O kalendáři 13 × 28', aboutMore: 'Víc o kalendáři',
     secView: 'Zobrazení', secType: 'Typ kalendáře', dateSettings: 'Zobrazení data', dateShow: 'Jak data zobrazovat', dateInput: 'Zadávání data', datePickOpt: 'Vybírat datum 13 × 28 v malém kalendáři', daysSettings: 'Svátky a výročí', daysOn: n => n === 3 ? 'vše zapnuto' : n === 0 ? 'vypnuto' : `${n} ze 3`, back: 'Zpět', peopleEdit: 'Hlídaná jména a narozeniny', daysShow: 'Co zobrazovat v kalendáři', daysPeople: 'Jmeniny a narozeniny', secCal: 'Kalendář', secDays: 'Svátky a výročí', secTasks: 'Úkoly', secLook: 'Vzhled a jazyk', secGeneral: 'Obecné', lookSettings: 'Vzhled', lookExtra: 'Na obrazovce', secHelp: 'Nápověda a kontakt', secType: 'Typ kalendáře', secSettings: 'Nastavení', secTools: 'Nástroje',
     reform: 'Reformní', ideal: 'Ideální', modeName: { greg: 'Běžný', reform: 'Reformní', ideal: 'Ideální' },
@@ -633,6 +640,13 @@ const T = {
     bkCopy: 'Zkopírovat zálohu', bkCopied: 'Záloha je ve schránce.', bkCopyFail: 'Kopírování se nepovedlo. Označ text ručně a zkopíruj ho.',
     bkRestore: 'Obnovit ze zálohy', bkRestoreHelp: 'Vlož text zálohy nebo vyber soubor. Současné události budou nahrazeny.',
     bkFile: 'Nebo vyber soubor se zálohou', bkSure: 'Opravdu nahradit současné události? Klepni znovu',
+    saveFailForm: 'Uložení se nepovedlo, nic se nezměnilo. Zkus to znovu nebo si stáhni zálohu.',
+    corruptMsg: 'Část uložených dat se nepodařilo přečíst. Původní obsah jsem odložil stranou, nic se nesmazalo.',
+    bkPreview: (n, from, to, cur) => `Položek v záloze: ${n}${from ? `, od ${from} do ${to}` : ''}. Nahradí současné položky (${cur}), ty si předtím odložím.`,
+    bkUndoBtn: 'Vrátit stav před obnovou', bkUndone: 'Vráceno do stavu před obnovou.',
+    nextDay: 'další den', qBadDate: d => `Datum ${d} neexistuje. Oprav ho, nic jsem neuložil.`,
+    qRangeTime: 'Událost přes více dní jde zadat jen jako celodenní. Uprav to v podrobném zadání.',
+    rWeeklyIdeal: wd => `Každý týden v ideálním kalendáři (${wd})`, draftKeep: 'Rozepsanou událost jsem nechal otevřenou. Zavřeš ji křížkem.',
     bkOk: n => `Obnoveno ${n} položek.`, bkBad: 'Text zálohy se nepodařilo přečíst.', bkCount: n => `Uloženo položek: ${n}`,
     fbTitle: 'Zpětná vazba', fbHelp: 'Napiš, co ti chybí, co nefunguje nebo co by šlo udělat lépe. Formulář se otevře v nové záložce.',
     fbOpen: 'Otevřít formulář', fbSoon: 'Formulář pro zpětnou vazbu se teprve připravuje.',
@@ -755,7 +769,7 @@ const T = {
     wd: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], wdS: ['Mo','Tu','We','Th','Fr','Sa','Su'],
     m7: 'Month 7', m7gen: 'Month 7', monthN: n => `Month ${n}`, out1: 'Leap Day', out2: 'Second Leap Day', outBoth: 'Leap Weekend', out1s: 'LD', out2s: 'SLD', outBothS: 'LW',
     today: 'Today', month: 'Month', day: 'Day', menu: 'Menu', prev: 'Previous', next: 'Next',
-    title: '13 × 28 Calendar', notSigned: 'Not signed in', notSignedSub: 'Google Calendar connection coming soon',
+    title: '13 × 28 Calendar', notSigned: 'Data is only on this device', notSignedSub: 'Back up ›',
     secAbout: 'About', aboutT: 'About the 13 × 28 calendar', aboutMore: 'More about the calendar',
     secView: 'View', secType: 'Calendar type', dateSettings: 'Date display', dateShow: 'How dates are shown', dateInput: 'Entering dates', datePickOpt: 'Pick 13 × 28 dates in a mini calendar', daysSettings: 'Holidays and anniversaries', daysOn: n => n === 3 ? 'all on' : n === 0 ? 'off' : `${n} of 3`, back: 'Back', peopleEdit: 'Watched names and birthdays', daysShow: 'Show in calendar', daysPeople: 'Name days and birthdays', secCal: 'Calendar', secDays: 'Holidays and anniversaries', secTasks: 'Tasks', secLook: 'Appearance and language', secGeneral: 'General', lookSettings: 'Appearance', lookExtra: 'On screen', secHelp: 'Help and contact', secType: 'Calendar type', secSettings: 'Settings', secTools: 'Tools',
     reform: 'Reform', ideal: 'Ideal', modeName: { greg: 'Standard', reform: 'Reform', ideal: 'Ideal' },
@@ -836,6 +850,13 @@ const T = {
     bkCopy: 'Copy backup', bkCopied: 'Backup copied to clipboard.', bkCopyFail: 'Copying failed. Select the text and copy it manually.',
     bkRestore: 'Restore from backup', bkRestoreHelp: 'Paste the backup text or choose a file. Current events will be replaced.',
     bkFile: 'Or choose a backup file', bkSure: 'Really replace current events? Tap again',
+    saveFailForm: 'Saving failed, nothing changed. Try again or download a backup.',
+    corruptMsg: 'Some stored data could not be read. The original content was set aside, nothing was deleted.',
+    bkPreview: (n, from, to, cur) => `Items in the backup: ${n}${from ? `, from ${from} to ${to}` : ''}. They replace the current items (${cur}), which are set aside first.`,
+    bkUndoBtn: 'Undo the restore', bkUndone: 'Back to the state before the restore.',
+    nextDay: 'next day', qBadDate: d => `The date ${d} does not exist. Fix it, nothing was saved.`,
+    qRangeTime: 'An event over several days can only be all-day. Adjust it in the full form.',
+    rWeeklyIdeal: wd => `Every week in the ideal calendar (${wd})`, draftKeep: 'Your unfinished event is still open. Close it with the cross.',
     bkOk: n => `Restored ${n} items.`, bkBad: 'The backup text could not be read.', bkCount: n => `Items stored: ${n}`,
     fbTitle: 'Feedback', fbHelp: 'Tell us what is missing, what does not work or what could be better. The form opens in a new tab.',
     fbOpen: 'Open the form', fbSoon: 'The feedback form is still being prepared.',
@@ -1031,8 +1052,18 @@ function holidaysOf(y) {
 }
 
 // =============== Stav ===============
+const storeIssues = [];
 const store = {
-  get(k, def) { try { const v = localStorage.getItem('k13.' + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } },
+  get(k, def) {
+    let raw = null;
+    try { raw = localStorage.getItem('k13.' + k); } catch (e) { return def; }
+    if (raw === null) return def;
+    try { return JSON.parse(raw); }
+    catch (e) { // poškozený záznam se nesmí tiše přepsat, původní text se odloží stranou
+      try { localStorage.setItem('k13.' + k + '.corrupt.' + Date.now(), raw); } catch (e2) {}
+      storeIssues.push(k); return def;
+    }
+  },
   set(k, v, quiet) { try { localStorage.setItem('k13.' + k, JSON.stringify(v)); return true; } catch (e) { if (!quiet && ['events', 'names', 'bdays'].includes(k)) setTimeout(() => toast(IC[lang].fail), 0); return false; } }
 };
 const navLang = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
@@ -1046,10 +1077,25 @@ let showPop = store.get('showPop', true);
 let roman = store.get('roman', false);
 let m7 = store.get('m7', '');
 let events = store.get('events', []);
+if (!Array.isArray(events)) { storeIssues.push('events'); try { localStorage.setItem('k13.events.corrupt.' + Date.now(), JSON.stringify(events)); } catch (e) {} events = []; }
+{ // starší nebo cizí data: neznámé hodnoty se nevloží do stránky, ostatní pole zůstanou beze změny
+  let fixed = false; const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+  events = events.filter(e => e && typeof e === 'object');
+  events.forEach(e => {
+    if (typeof e.id !== 'string' || !/^[\w-]{1,40}$/.test(e.id)) { e.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); fixed = true; }
+    if (e.color && !/^#[0-9a-f]{6}$/i.test(e.color)) { e.color = ''; fixed = true; }
+    if (e.time && !HM.test(e.time)) { e.time = ''; e.end = ''; fixed = true; }
+    if (e.end && !HM.test(e.end)) { e.end = ''; fixed = true; }
+    if (typeof e.title !== 'string') { e.title = String(e.title ?? ''); fixed = true; }
+  });
+  if (fixed) store.set('events', events, true);
+}
 let watchNames = store.get('names', []);   // [{ name, who }]
 let birthdays = store.get('bdays', []);    // [{ name, md: 'MM-DD', year }]
+const cssC = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : '';
+const isHm = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 const COLORS = ['#3f8f6f', '#3b6fd8', '#7a5cc8', '#d0518c', '#d2483c', '#e0892b', '#d9b42a', '#7d7a73'];
-const save = () => store.set('events', events);
+const save = quiet => store.set('events', events, quiet);
 const L = () => T[lang];
 const ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII'];
 
@@ -1110,6 +1156,8 @@ const gregShort = t => { const d = new Date(t); return lang === 'cs' ? `${d.getU
 const short13 = t => { const c = to13(t); return c.out ? (c.out === 1 ? L().out1s : L().out2s) : `${c.day}. ${ROM[c.month - 1]}`; };
 const dateMain = (t, withWd = true) => mode === 'greg' ? (withWd ? gregLong(t) : gregLong(t).replace(/^\S+\s/, '')) : dateText13(t, withWd);
 const subShort = t => mode === 'greg' ? `13×28 ${short13(t)}` : gregShort(t);
+// datum před uložením: v Reformním a Ideálním vždy i plně vypsaný běžný den, aby nešel přehlédnout rozdíl dnů v týdnu
+const whenText = t => mode === 'greg' ? dateMain(t) + (showGreg ? ` · ${subShort(t)}` : '') : `${L().modeName[mode]}: ${dateMain(t)} · ${L().stdDate} ${gregLong(t)}`;
 const subLong = t => mode === 'greg' ? `13 × 28: ${dateText13(t, false)}` : gregLong(t);
 const mins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -1205,7 +1253,7 @@ function cellHtml({ t, inMonth }, big) {
   const cls = ['cell', inMonth ? '' : 'other', c.out ? 'out' : '', t === todayT ? 'today' : '', t === foundDay ? 'found' : '', hol.some(h => h.type === 'off') ? 'hol' : ''].join(' ');
   const items = hol.map(h => `<div class="chip ${h.type === 'off' ? 'hol' : 'sig'}">${esc(h.short)}</div>`).concat(
     peopleOn(t).map(p => `<div class="chip ${p.type}" title="${esc(p.type === 'nd' ? l.ndChip(p.label) : l.bdChip(p.label))}">${ico(p.type === 'bd' ? 'cake' : 'flower', 12)}${esc(p.label)}</div>`),
-    evs.map(e => `<div class="chip ${e.kind === 'task' ? 'task' : ''} ${e.color ? 'c' : ''} ${isDone(e, t) ? 'done' : ''}" data-mev="${e.id}"${e.color ? ` style="--c:${e.color}"` : ''}>${esc(e.title)}</div>`));
+    evs.map(e => `<div class="chip ${e.kind === 'task' ? 'task' : ''} ${e.color ? 'c' : ''} ${isDone(e, t) ? 'done' : ''}" data-mev="${esc(e.id)}"${e.color ? ` style="--c:${cssC(e.color)}"` : ''}>${esc(e.title)}</div>`));
   const more = items.length > max ? `<div class="more">+${items.length - max}</div>` : '';
   const g = mode === 'greg' ? (showGreg ? `<div class="greg dim">${esc(short13(t))}</div>` : '')
     : (c.out && !big ? `<div class="greg">${esc(outName(c.out))}</div>` : '') + (showGreg ? `<div class="greg">${gregShort(t)}</div>` : '');
@@ -1231,7 +1279,7 @@ function todayBtn(act) {
 }
 // ---------- Rychlé zadání větou: rozbor české (a jednoduché anglické) věty na událost ----------
 // Vrací { title, kind, date (ms UTC půlnoc), time 'HH:MM'|'', end, days, repeat, found:{date,time} }.
-function quickParse(text, today, mode) {
+function quickParse(text, today, mode, opts = {}) {
   const src = String(text || '');
   // odstraní diakritiku se zachováním délky, aby šly pozice přenést zpět na původní text
   const MAP = { 'á':'a','č':'c','ď':'d','é':'e','ě':'e','í':'i','ň':'n','ó':'o','ř':'r','š':'s','ť':'t','ú':'u','ů':'u','ý':'y','ž':'z' };
@@ -1252,6 +1300,8 @@ function quickParse(text, today, mode) {
   const mk = (y, m, d) => { const t = Date.UTC(y, m - 1, d); const x = new Date(t); return x.getUTCMonth() === m - 1 ? t : null; };
   const future = (m, d, y) => { if (y) return mk(y, m, d); let t = mk(Y, m, d); if (t != null && t < today) t = mk(Y + 1, m, d); return t; };
   let date = null, time = '', end = '', days = 1, repeat = 'none', kind = 'event', allDay = false, ampm = null, durMin = null, found = { date: false, time: false };
+  let bad = '', issue = '', rangeDays = 0, wdToday = false;
+  const lead0 = x => /^0\d$/.test(x); // „06“ je výslovný čas, nepřepočítává se na odpoledne
 
   // úkol
   take(/\b(ukol|task|todo)\b:?/g, () => { kind = 'task'; });
@@ -1264,17 +1314,27 @@ function quickParse(text, today, mode) {
   take(/\b(kazdy|kazde|every)\s+(rok|year)\b|\brocne\b|\byearly\b/g, () => { repeat = mode === 'greg' ? 'gyearly' : 'yearly'; });
   // celý den
   take(/\b(cely|celej)\s+den\b|\ball[- ]day\b/g, () => { allDay = true; });
+  // rozsah dat „od 24. 12. do 27. 12.“, „24.–27. 12.“, „od 24. do 27. prosince“
+  const setRange = (t1, t2, raw) => { if (t1 == null || t2 == null || t2 < t1 || (t2 - t1) / DAYMS > 365) { bad = raw.trim(); return; } date = t1; rangeDays = Math.round((t2 - t1) / DAYMS) + 1; found.date = true; };
+  const endAfter = (t1, m, d, y) => { if (y) return mk(y, m, d); if (t1 == null) return null; const y1 = new Date(t1).getUTCFullYear(); let t = mk(y1, m, d); if (t != null && t < t1) t = mk(y1 + 1, m, d); return t; };
+  const RS = '\\s*(?:-|do|az|to|until)\\s*';
+  take(new RegExp(`\\b(?:od\\s+|from\\s+)?(\\d{1,2})\\s*[./]\\s*(\\d{1,2})\\s*\\.?(?:\\s*(\\d{4}))?${RS}(\\d{1,2})\\s*[./]\\s*(\\d{1,2})\\s*\\.?(?:\\s*(\\d{4}))?(?!\\s*[:.]\\s*\\d)`, 'g'), m => {
+    if (+m[2] > 12 || +m[5] > 12 || +m[1] > 31 || +m[4] > 31) return false;
+    const t1 = future(+m[2], +m[1], m[3] && +m[3]); setRange(t1, endAfter(t1, +m[5], +m[4], m[6] && +m[6]), m[0]); });
+  take(new RegExp(`\\b(?:od\\s+|from\\s+)?(\\d{1,2})\\s*\\.${RS}(\\d{1,2})\\s*\\.\\s*(?:(\\d{1,2})\\s*\\.?|(${MONW}))(?:\\s*(\\d{4}))?`, 'g'), m => {
+    const mo = m[3] ? +m[3] : MON[m[4]]; if (!mo || mo > 12 || +m[1] > 31 || +m[2] > 31) return false;
+    const t1 = future(mo, +m[1], m[5] && +m[5]); setRange(t1, endAfter(t1, mo, +m[2], m[5] && +m[5]), m[0]); });
   // rozsah času „od 15 do 17“, „15-17“, „15:00–16:30“
   const T = '(\\d{1,2})(?:[:.](\\d{2}))?';
   take(new RegExp(`\\b(?:od\\s+|from\\s+|v\\s+|ve\\s+)?${T}\\s*(?:-|do|to|az)\\s*${T}(?:\\s*(?:hod(?:in)?|h))?\\b`, 'g'), m => {
     const h1 = +m[1], h2 = +m[3]; if (h1 > 23 || h2 > 24 || (m[2] && +m[2] > 59)) return false;
     if (!m[2] && !m[4] && !/od|from|v|ve/.test(m[0]) && !/(hod|h)\b/.test(m[0])) { if (h2 > 12 || h1 > 12) {} else return false; }
-    time = [h1, +(m[2] || 0)]; end = [h2, +(m[4] || 0)]; found.time = true; });
+    time = [h1, +(m[2] || 0), !!m[2] || lead0(m[1])]; end = [h2, +(m[4] || 0), !!m[4] || lead0(m[3])]; found.time = true; });
   // „v půl 4“, „ve čtvrt na 5“, „ve tři čtvrtě na 5“
   take(new RegExp(`\\b(?:v|ve|o)?\\s*pul\\s+(\\d{1,2}|${NUMW})\\b`, 'g'), m => { const h = num(m[1]); if (!h) return false; time = [h - 1, 30]; found.time = true; });
   take(new RegExp(`\\b(?:v|ve|o)?\\s*ctvrt\\s+na\\s+(\\d{1,2}|${NUMW})\\b`, 'g'), m => { const h = num(m[1]); if (!h) return false; time = [h - 1, 15]; found.time = true; });
   take(new RegExp(`\\b(?:v|ve|o)?\\s*tri\\s*ctvrte\\s+na\\s+(\\d{1,2}|${NUMW})\\b`, 'g'), m => { const h = num(m[1]); if (!h) return false; time = [h - 1, 45]; found.time = true; });
-  take(/\b(v\s+|ve\s+|o\s+)?poledne\b|\bnoon\b/g, m => { if (!found.time) { time = [12, 0]; found.time = true; } else ampm = 'pm'; });
+  take(/\b(v\s+|ve\s+|o\s+)?poledne\b|\bnoon\b/g, m => { if (!found.time) { time = [12, 0, true]; found.time = true; } else ampm = 'pm'; });
   // část dne
   take(/\b(rano|dopoledne|morning|am)\b/g, () => { ampm = 'am'; });
   take(/\b(odpoledne|vecer|afternoon|evening|pm)\b/g, () => { ampm = 'pm'; });
@@ -1284,9 +1344,9 @@ function quickParse(text, today, mode) {
     if (m[4]) { durMin = +m[4] * (/^h/.test(m[5]) ? 60 : 1); return; }
     const k = m[2] ? num(m[2]) : 1; if (!k) return false; durMin = m[1] ? 30 : /^h/.test(m[3]) ? k * 60 : k; });
   // čas „v 15:30“, „ve 3“, „v 15 hodin“, „ve tři“, „at 3pm“
-  take(new RegExp(`\\b(?:v|ve|o|od|at|kolem)\\s+(\\d{1,2})(?:[:.](\\d{2}))?(?:\\s*(?:hodin|hod|h))?\\b(?!\\s*\\.\\s*\\d)(?![.]\\s*($|\\s))`, 'g'), m => { const h = +m[1]; if (h > 23 || (m[2] && +m[2] > 59)) return false; time = [h, +(m[2] || 0)]; found.time = true; });
+  take(new RegExp(`\\b(?:v|ve|o|od|at|kolem)\\s+(\\d{1,2})(?:[:.](\\d{2}))?(?:\\s*(?:hodin|hod|h))?\\b(?!\\s*\\.\\s*\\d)(?![.]\\s*($|\\s))`, 'g'), m => { const h = +m[1]; if (h > 23 || (m[2] && +m[2] > 59)) return false; time = [h, +(m[2] || 0), !!m[2] || lead0(m[1])]; found.time = true; });
   take(new RegExp(`\\b(?:v|ve|o|at)\\s+(${NUMW})\\b`, 'g'), m => { time = [num(m[1]), 0]; found.time = true; });
-  take(/\b(\d{1,2})[:](\d{2})\b/g, m => { if (+m[1] > 23 || +m[2] > 59) return false; time = [+m[1], +m[2]]; found.time = true; });
+  take(/\b(\d{1,2})[:](\d{2})\b/g, m => { if (+m[1] > 23 || +m[2] > 59) return false; time = [+m[1], +m[2], true]; found.time = true; });
   take(/\b(\d{1,2})\s*(am|pm)\b/g, m => { time = [+m[1], 0]; ampm = m[2]; found.time = true; });
   // datum v kalendáři 13 × 28: „10. XIII“ (římské číslo měsíce) nebo „12. 12. 13×28“; jinak se datum čte v běžném kalendáři
   let is13 = false;
@@ -1294,12 +1354,12 @@ function quickParse(text, today, mode) {
   const ROM = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12, XIII: 13 };
   const at13 = (d, m, y) => { if (d < 1 || d > 28 || m < 1 || m > 13 || typeof from13 !== 'function') return null; const cy = y || to13(today).year; let t = from13(cy, m, d); if (!y && t < today) t = from13(cy + 1, m, d); return t; };
   { const re = /\b(\d{1,2})\s*\.\s*(XIII|XII|XI|IX|X|VIII|VII|VI|IV|V|III|II|I)\b(?:\s*(\d{4}))?/g; let m; // římské číslo musí být velkými písmeny, „v“ je předložka
-    while ((m = re.exec(src))) { const a = m.index, b = a + m[0].length; if (used.slice(a, b).some(Boolean)) continue; const t = at13(+m[1], ROM[m[2]], m[3] && +m[3]); if (t == null) continue; date = t; found.date = true; for (let i = a; i < b; i++) used[i] = true; break; } }
-  if (is13 && !found.date) take(/\b(\d{1,2})\s*[./]\s*(\d{1,2})\s*\.?(?:\s*(\d{4}))?(?!\s*[:.]\s*\d)/g, m => { const t = at13(+m[1], +m[2], m[3] && +m[3]); if (t == null) return false; date = t; found.date = true; });
+    while ((m = re.exec(src))) { const a = m.index, b = a + m[0].length; if (used.slice(a, b).some(Boolean)) continue; const t = at13(+m[1], ROM[m[2]], m[3] && +m[3]); if (t == null) bad = m[0].trim(); else date = t; found.date = true; for (let i = a; i < b; i++) used[i] = true; break; } }
+  if (is13 && !found.date) take(/\b(\d{1,2})\s*[./]\s*(\d{1,2})\s*\.?(?:\s*(\d{4}))?(?!\s*[:.]\s*\d)/g, m => { const t = at13(+m[1], +m[2], m[3] && +m[3]); if (t == null) { if (+m[2] <= 13) bad = m[0].trim(); else return false; } else { date = t; found.date = true; } });
   // datum „12. 12.“, „12.12.2027“, „12/12“
-  take(/\b(\d{1,2})\s*[./]\s*(\d{1,2})\s*\.?(?:\s*(\d{4}))?(?!\s*[:.]\s*\d)/g, m => { const d = +m[1], mo = +m[2]; if (d < 1 || d > 31 || mo < 1 || mo > 12) return false; const t = future(mo, d, m[3] && +m[3]); if (t == null) return false; date = t; found.date = true; });
+  take(/\b(\d{1,2})\s*[./]\s*(\d{1,2})\s*\.?(?:\s*(\d{4}))?(?!\s*[:.]\s*\d)/g, m => { const d = +m[1], mo = +m[2]; if (d < 1 || d > 31 || mo < 1 || mo > 12) return false; const t = future(mo, d, m[3] && +m[3]); if (t == null) { bad = m[0].trim(); return; } date = t; found.date = true; });
   // „12. prosince“, „12 prosince 2027“, „december 12“
-  take(new RegExp(`\\b(\\d{1,2})\\s*\\.?\\s*(${MONW})(?:\\s+(\\d{4}))?\\b`, 'g'), m => { const t = future(MON[m[2]], +m[1], m[3] && +m[3]); if (t == null) return false; date = t; found.date = true; });
+  take(new RegExp(`\\b(\\d{1,2})\\s*\\.?\\s*(${MONW})(?:\\s+(\\d{4}))?\\b`, 'g'), m => { const t = future(MON[m[2]], +m[1], m[3] && +m[3]); if (t == null) { if (+m[1] >= 1 && +m[1] <= 31) { bad = m[0].trim(); return; } return false; } date = t; found.date = true; });
   take(new RegExp(`\\b(${MONW})\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b`, 'g'), m => { const t = future(MON[m[1]], +m[2]); if (t == null) return false; date = t; found.date = true; });
   // relativní dny
   take(/\b(dnes|dneska|today)\b/g, () => { date = today; found.date = true; });
@@ -1310,22 +1370,30 @@ function quickParse(text, today, mode) {
     if (/^(den|dny|dni|day)/.test(u)) date = today + k * DAYMS; else if (/^(tyd|week)/.test(u)) date = today + 7 * k * DAYMS;
     else { const d = new Date(today); date = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + k, Math.min(d.getUTCDate(), 28)); } found.date = true; });
   take(new RegExp(`\\b(?:(?:v|ve|on)\\s+)?(pristi|next)\\s+(${WDW})\\b`, 'g'), m => { date = nextWd(WD[m[2]], true); found.date = true; });
-  take(new RegExp(`\\b(?:(?:v|ve|on)\\s+)?(${WDW})\\b`, 'g'), m => { date = nextWd(WD[m[1]], true); found.date = true; });
+  take(new RegExp(`\\b(?:(?:v|ve|on)\\s+)?(${WDW})\\b`, 'g'), m => { date = nextWd(WD[m[1]], false); wdToday = date === today; found.date = true; });
 
   // dopočítání času
-  const fix = ([h, mi]) => {
+  const fix = ([h, mi, exact]) => {
     if (ampm === 'pm' && h < 12) h += 12; else if (ampm === 'am' && h === 12) h = 0;
     else if (ampm === 'night' && h >= 6 && h < 12) h += 12;
-    else if (!ampm && h >= 1 && h <= 6) h += 12; // „ve 3“ bez upřesnění znamená odpoledne
-    return [h, mi];
+    else if (!ampm && !exact && h >= 1 && h <= 6) h += 12; // „ve 3“ bez upřesnění znamená odpoledne, „v 06:30“ ne
+    return [h, mi, exact];
   };
   const hh = ([h, m]) => String(Math.min(h, 23)).padStart(2, '0') + ':' + String(m).padStart(2, '0');
   if (time && !allDay) {
     const s = fix(time); time = hh(s);
-    if (end) { let e2 = end; if (ampm || (e2[0] <= 12 && e2[0] + 12 > s[0] && e2[0] < s[0])) e2 = [e2[0] + 12, e2[1]]; if (e2[0] < s[0] && !ampm) e2 = fix(e2); end = hh(e2[0] > 23 ? [23, 59] : e2); }
-    else { const t2 = s[0] * 60 + s[1] + (durMin || 60); end = hh(t2 >= 1440 ? [23, 59] : [Math.floor(t2 / 60), t2 % 60]); }
+    if (end) {
+      let e2 = end.slice();
+      if (ampm === 'pm' && e2[0] < 12) e2[0] += 12;          // „od 6 do 8 večer“ platí pro oba konce
+      else if (ampm === 'night') e2 = fix(e2);
+      else if (!ampm && !e2[2] && e2[0] < s[0] && e2[0] + 12 > s[0] && e2[0] + 12 <= 24) e2[0] += 12; // „od 3 do 5“ = 15–17
+      if (e2[0] >= 24) e2 = [e2[0] - 24, e2[1]];             // konec dřív než začátek = další den
+      end = hh(e2);
+    } else { const t2 = (s[0] * 60 + s[1] + (durMin || 60)) % 1440; end = hh([Math.floor(t2 / 60), t2 % 60]); }
+    if (wdToday && opts.nowMin != null && s[0] * 60 + s[1] <= opts.nowMin) date += 7 * DAYMS; // dnešek už je pryč
   } else { time = ''; end = ''; }
   if (date == null) date = today;
+  if (rangeDays > 1) { if (time) issue = 'rangeTime'; else days = rangeDays; }
 
   // název = zbytek věty bez příkazů a osamocených předložek
   let title = src.split('').map((c, i) => used[i] ? ' ' : c).join('');
@@ -1342,7 +1410,7 @@ function quickParse(text, today, mode) {
   words = words.filter((w, i) => !(STOP.test(norm(w)) && i < words.length - 1 && STOP.test(norm(words[i + 1]))));
   title = words.join(' ').replace(/\s+([,.!?])/g, '$1').replace(/[.:,-]+$/, '').trim();
   if (title) title = title[0].toUpperCase() + title.slice(1);
-  return { title, kind, date, time, end, days, repeat, allDay: !time, found };
+  return { title, kind, date, time, end, days, repeat, allDay: !time, found, bad, issue, overnight: !!time && end <= time && end !== '' };
 }
 
 // okno rychlého zadání: věta nahoře, pod ní živý náhled, uložení jedním ťuknutím
@@ -1360,30 +1428,33 @@ function openQuick(prefill = '') {
     </form>`);
   const f = $('qForm'), inp = $('qIn');
   let r = null;
-  const repTxt = (rp, t) => { const g = new Date(t); return rp === 'daily' ? l.rDaily : rp === 'weekly' ? l.rWeeklyOn(l.wd[wdOf(t)]) : rp === 'gmonthly' ? l.rGMonthly(g.getUTCDate()) : rp === 'gyearly' ? l.rGYearly(gregShort(t)) : rp === 'monthly' ? l.rMonthly : rp === 'yearly' ? l.rYearly : ''; };
+  const repTxt = (rp, t) => { const g = new Date(t); return rp === 'daily' ? l.rDaily : rp === 'weekly' ? l.rWeeklyOn(l.wd[realWd(t)]) : rp === 'gmonthly' ? l.rGMonthly(g.getUTCDate()) : rp === 'gyearly' ? l.rGYearly(gregShort(t)) : rp === 'monthly' ? l.rMonthly : rp === 'yearly' ? l.rYearly : ''; };
   const upd = () => {
     const v = inp.value.trim(), box = $('qPrev');
     inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 140) + 'px';
     if (!v) { r = null; box.innerHTML = `<div class="qex"><small>${q.exT}</small>${q.ex.map(x => `<button type="button" data-qex="${esc(x)}">${esc(x)}</button>`).join('')}</div>`; return; }
-    r = quickParse(v, todayT, mode);
+    const nw = new Date(); r = quickParse(v, todayT, mode, { nowMin: nw.getHours() * 60 + nw.getMinutes() });
     const rp = repTxt(r.repeat, r.date);
     box.innerHTML = `<div class="qcard"><div class="qk">${r.kind === 'task' ? q.task : q.event}</div>
       <div class="qt">${r.title ? esc(r.title) : `<span class="qmiss">${q.needTitle}</span>`}</div>
-      <div class="qd">${ico('date', 15)} ${esc(dateMain(r.date))}${showGreg ? ` <span class="qs">· ${esc(subShort(r.date))}</span>` : ''}</div>
-      <div class="qd">${ico('clock', 15)} ${r.time ? `${r.time}–${r.end}` : q.allDay}</div>
+      ${r.bad ? '' : `<div class="qd">${ico('date', 15)} ${mode === 'greg' ? `${esc(dateMain(r.date))}${showGreg ? ` <span class="qs">· ${esc(subShort(r.date))}</span>` : ''}` : `${esc(L().modeName[mode])}: ${esc(dateMain(r.date))} <span class="qs">· ${esc(L().stdDate)} ${esc(gregLong(r.date))}</span>`}</div>`}
+      <div class="qd">${ico('clock', 15)} ${r.time ? `${r.time}–${r.end}${r.overnight ? ` <span class="qs">(${l.nextDay})</span>` : ''}` : r.days > 1 ? `${q.allDay} · ${esc(l.dayN(r.days))}` : q.allDay}</div>
       ${rp ? `<div class="qd">↻ ${esc(rp)}</div>` : ''}
-      ${!r.found.date ? `<div class="qnote">${q.noDate}</div>` : ''}</div>`;
+      ${r.bad ? `<div class="qnote err">${esc(l.qBadDate(r.bad))}</div>` : r.issue === 'rangeTime' ? `<div class="qnote">${esc(l.qRangeTime)}</div>` : !r.found.date ? `<div class="qnote">${q.noDate}</div>` : ''}</div>`;
   };
-  const seed = () => ({ title: r ? r.title : '', kind: r ? r.kind : 'event', date: iso(r ? r.date : todayT), time: r ? r.time : '', end: r ? r.end : '', repeat: r ? r.repeat : 'none' });
+  const seed = () => ({ title: r ? r.title : '', kind: r ? r.kind : 'event', date: iso(r ? r.date : todayT), time: r ? r.time : '', end: r ? r.end : '', repeat: r ? r.repeat : 'none', days: r ? r.days : 1 });
   inp.addEventListener('input', upd);
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
   $('qPrev').addEventListener('click', e => { const b = e.target.closest('[data-qex]'); if (b) { inp.value = b.dataset.qex; upd(); inp.focus(); } });
   $('qMore').onclick = () => openEvent(seed());
   f.onsubmit = ev => {
     ev.preventDefault(); upd();
-    if (!r || !r.title) { inp.focus(); $('qPrev').classList.add('shake'); setTimeout(() => $('qPrev').classList.remove('shake'), 500); return; }
-    const ev2 = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), doneDates: [], color: '', note: '', remind: '', days: 1, done: false, ...seed(), weekBasis: r.repeat === 'weekly' ? mode : undefined };
-    events.push(ev2); store.set('hintDayDone', true); save(); closeSheet();
+    if (!r || !r.title || r.bad) { inp.focus(); $('qPrev').classList.add('shake'); setTimeout(() => $('qPrev').classList.remove('shake'), 500); return; }
+    if (r.issue) { openEvent(seed()); setTimeout(() => { const er = $('err'); if (er) er.textContent = l.qRangeTime; }, 50); return; }
+    const ev2 = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), doneDates: [], color: '', note: '', remind: '', days: 1, done: false, ...seed(), weekBasis: r.repeat === 'weekly' ? 'greg' : undefined };
+    events.push(ev2);
+    if (!save(true)) { events.pop(); $('qPrev').insertAdjacentHTML('beforeend', `<div class="qnote err">${esc(l.saveFailForm)}</div>`); return; }
+    store.set('hintDayDone', true); closeSheet();
     if (view === 'month') syncMonth(r.date); else if (view === 'day') selected = r.date;
     render(); buzz();
     toast(q.saved(`${r.title} · ${dayTitle(r.date)}${r.time ? ' ' + r.time : ''}`), l.undo, () => { const i = events.indexOf(ev2); if (i >= 0) events.splice(i, 1); save(); render(); });
@@ -1607,8 +1678,8 @@ function renderTasks() {
   const item = ({ e, t }, over) => {
     const rep = e.repeat && e.repeat !== 'none', dn = t != null && rep ? isDone(e, t) : !!e.done;
     const due = t != null ? `<span class="due ${over ? 'over' : ''}">${rep ? '↻ ' + l.tNext + ' ' : ''}${esc(dateMain(t))}${e.time ? ' · ' + esc(e.time) : ''}${showGreg ? ' · ' + subShort(t) : ''}</span>` : '';
-    return `<div class="titem ${e.color ? 'c' : ''} ${dn ? 'done' : ''}" data-ev="${e.id}"${e.color ? ` style="--c:${e.color}"` : ''}>
-      <input type="checkbox" data-tdone="${e.id}" data-t="${t ?? ''}" ${dn ? 'checked' : ''} aria-label="${l.done}">
+    return `<div class="titem ${e.color ? 'c' : ''} ${dn ? 'done' : ''}" data-ev="${esc(e.id)}"${e.color ? ` style="--c:${cssC(e.color)}"` : ''}>
+      <input type="checkbox" data-tdone="${esc(e.id)}" data-t="${t ?? ''}" ${dn ? 'checked' : ''} aria-label="${l.done}">
       <span class="tt"><span>${esc(e.title)}</span>${due}</span></div>`;
   };
   const sec = (title, arr, cls = '', over = false) => arr.length ? `<div class="tsec ${cls}">${title}</div>${arr.map(x => item(x, over)).join('')}` : '';
@@ -1659,7 +1730,7 @@ function renderPlan() {
     html += `<div class="pday"><h3 class="${t === todayT ? 'today' : ''}" data-day="${t}">${esc(dateMain(t))}${showGreg ? `<small>${subShort(t)}</small>` : ''}<span class="rel">${esc(l.rel(i))}</span></h3>
       ${hol.map(h => `<div class="pitem ${h.type === 'off' ? 'hol' : 'sig'}"><span class="tt">${esc(h.long)}</span></div>`).join('')}
       ${ppl.map(p => `<div class="pitem ${p.type}" data-act="people"><span class="pic">${ico(p.type === 'bd' ? 'cake' : 'flower', 18)}</span><span class="tt">${esc(p.type === 'nd' ? l.ndLong(p.label) : l.bdLong(p.label, p.age))}</span></div>`).join('')}
-      ${evs.map(e => `<div class="pitem ${e.kind === 'task' ? 'task' : ''} ${e.color ? 'c' : ''} ${isDone(e, t) ? 'done' : ''}" data-ev="${e.id}"${e.color ? ` style="--c:${e.color}"` : ''}>
+      ${evs.map(e => `<div class="pitem ${e.kind === 'task' ? 'task' : ''} ${e.color ? 'c' : ''} ${isDone(e, t) ? 'done' : ''}" data-ev="${esc(e.id)}"${e.color ? ` style="--c:${cssC(e.color)}"` : ''}>
         <span class="tm">${e.time ? esc(e.time) + (e.end ? '–' + esc(e.end) : '') : l.allDayCb}</span><span class="tt">${esc(e.title)}</span></div>`).join('')}
     </div>`;
   }
@@ -1699,15 +1770,15 @@ function renderDay() {
       <div class="lbl"><span>${l.allDay}</span><button data-act="addAll">${l.add}</button></div>
       ${hol.map(h => `<div class="ad-item ${h.type === 'off' ? 'hol' : 'sig'}"><span class="tt">${esc(h.long)}</span></div>`).join('')}
       ${peopleOn(t).map(p => `<div class="ad-item ${p.type}" data-act="people"><span class="pic">${ico(p.type === 'bd' ? 'cake' : 'flower', 18)}</span><span class="tt">${esc(p.type === 'nd' ? l.ndLong(p.label) : l.bdLong(p.label, p.age))}</span></div>`).join('')}
-      ${allDay.map(e => `<div class="ad-item ${e.kind === 'task' ? 'task' : ''} ${e.color ? 'c' : ''} ${isDone(e, t) ? 'done' : ''}" data-ev="${e.id}"${e.color ? ` style="--c:${e.color}"` : ''}>
-        ${e.kind === 'task' ? `<input type="checkbox" data-done="${e.id}" ${isDone(e, t) ? 'checked' : ''} aria-label="${l.done}">` : ''}
+      ${allDay.map(e => `<div class="ad-item ${e.kind === 'task' ? 'task' : ''} ${e.color ? 'c' : ''} ${isDone(e, t) ? 'done' : ''}" data-ev="${esc(e.id)}"${e.color ? ` style="--c:${cssC(e.color)}"` : ''}>
+        ${e.kind === 'task' ? `<input type="checkbox" data-done="${esc(e.id)}" ${isDone(e, t) ? 'checked' : ''} aria-label="${l.done}">` : ''}
         <span class="tt">${esc(e.title)}${e.days > 1 ? ` <span class="rep">· ${L().dayOfSpan(...spanIdx(e, t))}</span>` : ''}</span>${rep(e)}</div>`).join('')}
     </div>
     <div class="hours" id="hours">
       ${Array.from({ length: 24 }, (_, h) => `<div class="hrow" data-hour="${h}"><div class="h">${h}:00</div></div>`).join('')}
       ${timed.map(e => {
-        const s = mins(e.time), en = e.end && mins(e.end) > s ? mins(e.end) : s + 60;
-        return `<div class="ev ${e.kind === 'task' ? 'task' : ''} ${e.color ? 'c' : ''} ${isDone(e, t) ? 'done' : ''}" data-ev="${e.id}" style="${e.color ? `--c:${e.color};` : ''}top:${s / 60 * HOUR_PX}px;height:${Math.max(24, (en - s) / 60 * HOUR_PX - 2)}px">
+        const s = mins(e.time), en = !e.end || mins(e.end) === s ? s + 60 : mins(e.end) > s ? mins(e.end) : 1440;
+        return `<div class="ev ${e.kind === 'task' ? 'task' : ''} ${e.color ? 'c' : ''} ${isDone(e, t) ? 'done' : ''}" data-ev="${esc(e.id)}" style="${e.color ? `--c:${cssC(e.color)};` : ''}top:${s / 60 * HOUR_PX}px;height:${Math.max(24, (en - s) / 60 * HOUR_PX - 2)}px">
           <span class="tt">${esc(e.title)}</span>${rep(e)}<small>${esc(e.time)}${e.end ? '–' + esc(e.end) : ''}</small></div>`;
       }).join('')}
       ${t === todayT ? `<div class="now" style="top:${(now.getHours() * 60 + now.getMinutes()) / 60 * HOUR_PX}px"></div>` : ''}
@@ -1716,7 +1787,9 @@ function renderDay() {
 }
 
 // =============== Spodní panel ===============
+let sheetDirty = false, draftWarned = 0;
 function openSheet(html) {
+  sheetDirty = false; draftWarned = 0;
   $('sheet').innerHTML = `<div class="grab"></div>${html}`;
   $('scrim').classList.add('open'); $('sheet').classList.add('open');
   return $('sheet');
@@ -1740,7 +1813,9 @@ function termText(e) {
 let fired = store.get('fired', []);
 function checkReminders() {
   const nowMs = Date.now(), base = new Date(); base.setHours(0, 0, 0, 0);
-  for (let i = -1; i <= 36; i++) { // hlídá i připomenutí nastavená několik týdnů předem
+  // hlídá tak daleko dopředu, jak daleko sahá nejdelší nastavené připomenutí (nejvýš rok)
+  const ahead = Math.min(370, events.reduce((mx, e) => e.remind === '' || e.remind == null ? mx : Math.max(mx, Math.ceil((+e.remind || 0) / 1440) + 1), 1));
+  for (let i = -1; i <= ahead; i++) {
     const loc = new Date(base); loc.setDate(base.getDate() + i);
     const t = Date.UTC(loc.getFullYear(), loc.getMonth(), loc.getDate());
     for (const e of events) {
@@ -1801,7 +1876,7 @@ function openArchive() { // hotové úkoly od nejnovějšího, jdou vrátit nebo
   const draw = () => {
     const q = fold($('arQ').value), all = events.filter(isArch).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)), list = all.filter(e => fold(e.title + ' ' + (e.note || '')).includes(q));
     $('arDel').hidden = !all.length; armed = false; $('arDel').textContent = l.archDel;
-    $('arL').innerHTML = list.length ? list.map(e => { const d = e.doneAt ? new Date(e.doneAt) : null; return `<div class="titem done"><span class="tt"><span>${esc(e.title)}</span>${d ? `<span class="due">${l.archDone} ${esc(dateMain(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())))}</span>` : ''}</span><button data-back="${e.id}">${l.archBack}</button></div>`; }).join('') : `<div class="hint">${all.length ? l.searchNone : l.archEmpty}</div>`;
+    $('arL').innerHTML = list.length ? list.map(e => { const d = e.doneAt ? new Date(e.doneAt) : null; return `<div class="titem done"><span class="tt"><span>${esc(e.title)}</span>${d ? `<span class="due">${l.archDone} ${esc(dateMain(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())))}</span>` : ''}</span><button data-back="${esc(e.id)}">${l.archBack}</button></div>`; }).join('') : `<div class="hint">${all.length ? l.searchNone : l.archEmpty}</div>`;
   };
   $('arQ').oninput = draw;
   $('arL').onclick = ev => { const b = ev.target.closest('[data-back]'); if (!b) return; const x = events.find(e => e.id === b.dataset.back); if (!x) return; x.done = false; x.doneAt = null; delete x.arch; save(); draw(); render(); toast(l.archBackOk); };
@@ -1941,12 +2016,16 @@ function openEvent(seed, existing) {
   const l = L();
   const e = existing || { title: '', kind: 'event', note: '', done: false, repeat: 'none', ...seed };
   const t = e.date ? fromIso(e.date) : selected;
-  const curRep = e.repeat === 'weekly' && e.weekBasis !== 'ideal' && mode === 'ideal' ? 'every7' : (e.repeat || 'none');
+  // „weekly“ = stejný skutečný den v týdnu (každých 7 dní), „iweekly“ = stejný den ideálního týdne
+  const curRep = e.repeat === 'weekly' ? (e.weekBasis === 'ideal' ? 'iweekly' : mode === 'ideal' ? 'every7' : 'weekly') : (e.repeat || 'none');
   let optDate = t;
   const repList = () => {
     const wd = l.wd[wdOf(optDate)] || '', gd = new Date(optDate);
     const g = [['gmonthly', l.rGMonthly(gd.getUTCDate())], ['gyearly', l.rGYearly(gregShort(optDate))]], m13 = [['monthly', l.rMonthly], ['yearly', l.rYearly]];
-    return [['none', l.rNone], ['daily', l.rDaily], ['weekly', l.rWeeklyOn(wd)], ...(mode === 'ideal' ? [['every7', l.rEvery7]] : []), ...(mode === 'greg' ? [...g, ...m13] : [...m13, ...g])];
+    const iw = to13(optDate), iwd = iw.out ? '' : l.wd[iw.idealWd] || '', rwd = l.wd[realWd(optDate)] || '';
+    const weekly = mode === 'ideal' ? [['iweekly', l.rWeeklyOn(iwd)], ['every7', l.rEvery7]]
+      : [['weekly', l.rWeeklyOn(rwd)], ...(curRep === 'iweekly' ? [['iweekly', l.rWeeklyIdeal(iwd)]] : [])];
+    return [['none', l.rNone], ['daily', l.rDaily], ...weekly, ...(mode === 'greg' ? [...g, ...m13] : [...m13, ...g])];
   };
   const repOpts = (sel, tt) => { optDate = tt; return repList().map(([v, n]) => `<option value="${v}" ${sel === v ? 'selected' : ''}>${n}</option>`).join(''); };
   let color = e.color || '';
@@ -1964,8 +2043,8 @@ function openEvent(seed, existing) {
       <div class="stack" id="dateBlock" ${existing && !e.date ? 'hidden' : ''}>
       <label class="c"><input type="checkbox" class="tgl" name="allday" ${e.time ? '' : 'checked'}> ${l.allDayCb}</label>
       <div class="row" id="times" ${e.time ? '' : 'hidden'}>
-        <label class="f">${l.from}<input name="time" type="time" value="${e.time || '09:00'}"></label>
-        <label class="f">${l.to}<input name="end" type="time" value="${e.end || (e.time ? hhmm(Math.min(mins(e.time) + 60, 1439)) : '10:00')}"></label>
+        <label class="f">${l.from}<input name="time" type="time" value="${esc(isHm(e.time) ? e.time : '09:00')}"></label>
+        <label class="f"><span>${l.to} <small class="qs" id="endNext" hidden>(${l.nextDay})</small></span><input name="end" type="time" value="${esc(isHm(e.end) ? e.end : isHm(e.time) ? hhmm((mins(e.time) + 60) % 1440) : '10:00')}"></label>
       </div>
       ${dateFields(t)}
       <div class="row" id="durRow" ${e.time ? 'hidden' : ''}><label class="f">${l.duration}<select name="days">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${(e.days || 1) === i + 1 ? 'selected' : ''}>${l.dayN(i + 1)}</option>`).join('')}</select></label></div>
@@ -1999,7 +2078,7 @@ function openEvent(seed, existing) {
   const f = $('evForm');
   if (!existing) $('toQuick').onclick = () => openQuick(f.evtitle.value.trim());
   const showWhen = tt => {
-    $('when').textContent = tt == null ? '' : dateMain(tt) + (showGreg ? ` · ${subShort(tt)}` : '');
+    $('when').textContent = tt == null ? '' : whenText(tt);
     if (tt != null) { const v = f.repeat.value; f.repeat.innerHTML = repOpts(v, tt); }
   };
   const updUntil = () => {
@@ -2040,7 +2119,10 @@ function openEvent(seed, existing) {
     color = color === b.dataset.color ? '' : b.dataset.color;
     f.querySelectorAll('[data-color]').forEach(x => x.classList.toggle('on', x.dataset.color === color));
   });
-  f.time.onchange = () => { if (mins(f.end.value) <= mins(f.time.value)) f.end.value = hhmm(Math.min(mins(f.time.value) + 60, 1439)); };
+  const updNext = () => { $('endNext').hidden = !(f.time.value && f.end.value && mins(f.end.value) <= mins(f.time.value)); };
+  f.time.onchange = () => { const old = f.time.dataset.v ? mins(f.time.dataset.v) : null, len = old != null && f.end.value ? (mins(f.end.value) - old + 1440) % 1440 || 60 : 60;
+    f.end.value = hhmm((mins(f.time.value) + len) % 1440); f.time.dataset.v = f.time.value; updNext(); };
+  f.time.dataset.v = f.time.value; f.end.oninput = updNext; f.end.onchange = updNext; updNext();
   if (existing && e.date) $('icOne').onclick = () => giveFile('udalost.ics', buildIcs([{ ...existing, done: false }], [], todayT, icsStamp()).text, 'text/calendar');
   if (existing) $('dup').onclick = () => {
     const { id, done, doneAt, doneDates, ...copy } = existing;
@@ -2049,8 +2131,11 @@ function openEvent(seed, existing) {
     toast(l.dupMsg);
   };
   if (existing) $('del').onclick = () => {
-    const idx = events.indexOf(existing);
-    events.splice(idx, 1); save(); closeSheet(); render();
+    const idx = events.findIndex(x => x.id === existing.id);
+    if (idx < 0) { closeSheet(); render(); return; } // už ji smazalo jiné okno
+    existing = events[idx]; events.splice(idx, 1);
+    if (!save(true)) { events.splice(idx, 0, existing); $('err').textContent = l.saveFailForm; return; }
+    closeSheet(); render();
     toast(l.deleted, l.undo, () => { events.splice(Math.min(idx, events.length), 0, existing); save(); render(); });
   };
   f.onsubmit = ev => {
@@ -2060,18 +2145,27 @@ function openEvent(seed, existing) {
     const noDate = kind === 'task' && f.nodate.checked;
     const tt = noDate ? selected : read();
     if (tt == null) { $('err').textContent = l.notLeap(+f.y13.value); return; }
-    const repeat = noDate ? 'none' : f.repeat.value;
-    const data = { title, kind, color, note: f.note.value.trim(), date: iso(tt), repeat,
-      weekBasis: repeat === 'weekly' ? mode : undefined,
+    const repVal = noDate ? 'none' : f.repeat.value;
+    // beze změny opakování zůstane původní záznam, jinak se zvolená varianta uloží výslovně
+    const oldWeekly = existing && existing.repeat === 'weekly' && existing.weekBasis !== 'ideal';
+    const repeat = repVal === 'iweekly' ? 'weekly' : repVal === 'every7' && oldWeekly ? 'weekly' : repVal;
+    const weekBasis = repVal === 'iweekly' ? 'ideal' : repeat === 'weekly' ? (oldWeekly && existing.weekBasis ? existing.weekBasis : 'greg') : undefined;
+    const data = { title, kind, color, note: f.note.value.trim(), date: iso(tt), repeat, weekBasis,
       time: f.allday.checked ? '' : f.time.value, end: f.allday.checked ? '' : f.end.value,
       days: f.allday.checked ? +f.days.value : 1, remind: f.remind.value === '' ? '' : f.remind.value === 'custom' ? Math.max(1, Math.round(+f.rmN.value || 1)) * +f.rmU.value : +f.remind.value };
     if (data.remind !== '' && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission().catch(() => {}); } catch (err) {} }
     if (noDate) Object.assign(data, { date: '', time: '', end: '' });
     if (f.done) { data.done = f.done.checked; data.doneAt = f.done.checked ? (existing && existing.done && existing.doneAt) || Date.now() : null; if (!f.done.checked) data.arch = undefined; }
+    if (existing && !events.includes(existing)) { const cur = events.find(x => x.id === existing.id); if (cur) existing = cur; else events.push(existing); } // změna z jiného okna
+    const before = existing ? { ...existing } : null;
     if (existing) Object.assign(existing, data);
     else events.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), doneDates: [], ...data });
+    if (!save(true)) {
+      if (existing) { Object.keys(existing).forEach(k => delete existing[k]); Object.assign(existing, before); } else events.pop();
+      $('err').textContent = l.saveFailForm; $('err').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return;
+    }
     store.set('hintDayDone', true);
-    save(); closeSheet();
+    closeSheet();
     if (noDate || view === 'tasks' || view === 'plan') {} else if (view === 'day') { if (!existing || existing.repeat === 'none') selected = tt; } else syncMonth(tt);
     render();
   };
@@ -2572,7 +2666,16 @@ function openBackup() {
       <label class="f">${l.bkFile}<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain"></label>
       <button id="bkRestore">${l.bkRestore}</button>
       <div class="msg" id="bkMsg2"></div>
+      <button class="ghost" id="bkUndo" ${store.get('beforeRestore', null) ? '' : 'hidden'}>${l.bkUndoBtn}</button>
     </div>`);
+  $('bkIn').addEventListener('input', () => { const b = $('bkRestore'); b.dataset.armed = ''; b.textContent = l.bkRestore; });
+  $('bkUndo').onclick = () => {
+    const prev = store.get('beforeRestore', null); if (!Array.isArray(prev)) return;
+    for (const k of Object.keys(localStorage)) if (k.startsWith('k13.') && !k.includes('.corrupt.') && k !== 'k13.beforeRestore') localStorage.removeItem(k);
+    for (const [k, v] of prev) try { localStorage.setItem(k, v); } catch (e) {}
+    try { localStorage.removeItem('k13.beforeRestore'); } catch (e) {}
+    const m = $('bkMsg2'); m.className = 'msg ok'; m.textContent = l.bkUndone; setTimeout(() => location.reload(), 900);
+  };
   $('bkSave').onclick = () => giveFile(`kalendar-13x28-zaloha-${iso(todayT)}.json`, data, 'application/json');
   $('bkCopy').onclick = async () => {
     const m = $('bkMsg1');
@@ -2587,14 +2690,19 @@ function openBackup() {
     try { parsed = JSON.parse($('bkIn').value); } catch (e) { parsed = null; }
     const valid = cleanBackup(parsed);
     if (!valid) { m.className = 'msg err'; m.textContent = l.bkBad; return; }
-    if (ev.target.dataset.armed !== '1') { ev.target.dataset.armed = '1'; ev.target.textContent = l.bkSure; return; }
-    const keep = Object.keys(localStorage).filter(k => k.startsWith('k13.')).map(k => [k, localStorage.getItem(k)]);
+    if (ev.target.dataset.armed !== '1') {
+      const ds = valid.evs.map(x => x.date).filter(Boolean).sort();
+      m.className = 'msg'; m.textContent = l.bkPreview(valid.evs.length, ds.length ? dayTitle(fromIso(ds[0])) : '', ds.length ? dayTitle(fromIso(ds[ds.length - 1])) : '', events.length);
+      ev.target.dataset.armed = '1'; ev.target.textContent = l.bkSure; return;
+    }
+    const keep = Object.keys(localStorage).filter(k => k.startsWith('k13.') && !k.includes('.corrupt.') && k !== 'k13.beforeRestore').map(k => [k, localStorage.getItem(k)]);
+    if (!store.set('beforeRestore', keep, true)) { m.className = 'msg err'; m.textContent = IC[lang].full; return; } // bez odložení současného stavu se nic nepřepíše
     const parts = [['events', valid.evs], ...(valid.names ? [['names', valid.names]] : []), ...(valid.bdays ? [['bdays', valid.bdays]] : []), ...valid.settings];
     if (!parts.every(([k, v]) => store.set(k, v, true))) { for (const [k, v] of keep) try { localStorage.setItem(k, v); } catch (e) {} m.className = 'msg err'; m.textContent = IC[lang].full; ev.target.dataset.armed = ''; ev.target.textContent = l.bkRestore; return; }
     events = valid.evs; if (valid.names) watchNames = valid.names; if (valid.bdays) birthdays = valid.bdays;
     if (valid.settings.length) { m.className = 'msg ok'; m.textContent = l.bkOk(events.length); setTimeout(() => location.reload(), 1200); return; } // nastavení se projeví po načtení
     render();
-    ev.target.dataset.armed = ''; ev.target.textContent = l.bkRestore;
+    ev.target.dataset.armed = ''; ev.target.textContent = l.bkRestore; $('bkUndo').hidden = false;
     m.className = 'msg ok'; m.textContent = l.bkOk(events.length);
   };
 }
@@ -2801,7 +2909,7 @@ function renderDrawer() {
   if (drawerPage === 'done') return renderDonePage();
   $('drawer').innerHTML = `
     <div class="dtitle">${l.title}</div>
-    <div class="profile"><div class="avatar">?</div><div><div class="pname">${l.notSigned}</div><div class="psub">${l.notSignedSub}</div></div></div>
+    <button class="profile" data-act="backup"><div class="avatar">?</div><div><div class="pname">${l.notSigned}</div><div class="psub">${l.notSignedSub}</div></div></button>
     <div class="dsec first">${l.secView}</div>
     <button class="ditem ${view === 'month' ? 'on' : ''}" data-view="month"><span class="ic">${ico('month')}</span>${l.month}</button>
     <button class="ditem ${view === 'plan' ? 'on' : ''}" data-view="plan"><span class="ic">${ico('plan')}</span>${l.plan}</button>
@@ -2859,6 +2967,7 @@ if (hashNow().startsWith('nabidka')) { try { history.replaceState(null, '', loca
 let exitArmed = false, exitTimer;
 const pushApp = () => { try { history.pushState({ k13: 'app' }, ''); } catch (e) {} };
 try { const st = history.state && history.state.k13; if (!st) { history.replaceState({ k13: 'base' }, ''); pushApp(); } else if (st === 'base') pushApp(); } catch (e) {} // po obnovení stránky se historie nezdvojí
+$('sheet').addEventListener('input', e => { if (e.target.closest('#evForm, #qForm')) sheetDirty = true; });
 window.addEventListener('popstate', e => {
   if (!e.state || e.state.k13 !== 'base') return; // posun mezi záznamy menu řeší hashchange
   if (hashNow().startsWith('nabidka') || $('drawer').classList.contains('open')) { if ($('drawer').classList.contains('open')) hideDrawerUI(); pushApp(); return; }
@@ -2867,7 +2976,10 @@ window.addEventListener('popstate', e => {
   const ov = ['rbv', 'benv', 'onb'].find(id => $(id).classList.contains('open'));
   if (typeof tour !== 'undefined' && tour && !tour.paused) { tourGo(tourSteps().length - 1); return pushApp(); }
   if (ov) { if (ov === 'rbv') rbClose(); else if (ov === 'benv') benClose(); else { $('onb').classList.remove('open'); store.set('onboarded', true); } return pushApp(); }
-  if ($('sheet').classList.contains('open')) { closeSheet(); return pushApp(); }
+  if ($('sheet').classList.contains('open')) {
+    // rozepsaná událost se systémovým Zpět nezavře hned, napoprvé jen upozorní; druhé Zpět do pár vteřin ji zavře
+    if (sheetDirty && $('sheet').querySelector('#evForm, #qForm') && Date.now() - draftWarned > 3000) { draftWarned = Date.now(); toast(L().draftKeep); return pushApp(); }
+    closeSheet(); return pushApp(); }
   const pop = document.querySelector('.hpop'); if (pop) { pop.remove(); return pushApp(); }
   const cur = mode === 'greg' ? (gy === new Date(todayT).getUTCFullYear() && gm === new Date(todayT).getUTCMonth() + 1) : (() => { const c = to13(todayT); return c.out ? vy === c.year && vm === 13 : vy === c.year && vm === c.month; })();
   if (view !== 'month' || !cur) { view = 'month'; selected = todayT; syncMonth(todayT); render(); window.scrollTo(0, 0); return pushApp(); }
@@ -3100,7 +3212,7 @@ function moveDrag(x, y) {
     d.mins = m; let ln = h.querySelector('.droptime');
     if (!ln) { ln = document.createElement('div'); ln.className = 'droptime'; ln.innerHTML = '<span></span>'; h.appendChild(ln); }
     ln.style.top = (m / 60 * HOUR_PX) + 'px'; ln.firstChild.textContent = hhmm(m);
-    const sm = d.g.querySelector('small'), s0 = mins(d.ev.time), len = d.ev.end && mins(d.ev.end) > s0 ? mins(d.ev.end) - s0 : 0;
+    const sm = d.g.querySelector('small'), s0 = mins(d.ev.time), len = d.ev.end && mins(d.ev.end) !== s0 ? (mins(d.ev.end) - s0 + 1440) % 1440 : 0;
     if (sm) sm.textContent = hhmm(m) + (len ? '–' + hhmm(Math.min(m + len, 1439)) : '');
   }
 }
@@ -3113,8 +3225,8 @@ function endDrag(cancel) {
     const nt = +d.target.dataset.day;
     if (nt !== d.from) { d.ev.date = iso(fromIso(d.ev.date) + (nt - d.from)); moved = true; label = dateMain(nt); }
   } else if (!cancel && d.day && d.mins != null) {
-    const s = mins(d.ev.time), len = d.ev.end && mins(d.ev.end) > s ? mins(d.ev.end) - s : 60;
-    if (d.mins !== s) { d.ev.time = hhmm(d.mins); d.ev.end = d.ev.end ? hhmm(Math.min(d.mins + len, 1439)) : ''; moved = true; label = hhmm(d.mins); }
+    const s = mins(d.ev.time), len = d.ev.end && mins(d.ev.end) !== s ? (mins(d.ev.end) - s + 1440) % 1440 : 60;
+    if (d.mins !== s) { d.ev.time = hhmm(d.mins); d.ev.end = d.ev.end ? hhmm((d.mins + len) % 1440) : ''; moved = true; label = hhmm(d.mins); }
   }
   const land = () => { d.g.remove(); render(); };
   if (moved) {
@@ -3218,6 +3330,15 @@ if (hashNow() === 'z-artefaktu') {
   setTimeout(() => { if (!got) fromArtifact(''); }, window.opener ? 2000 : 300);
 }
 if (!store.get('onboarded', false)) openOnb(0);
+if (storeIssues.length) setTimeout(() => toast(L().corruptMsg), 800);
+// změny z jiného okna nebo karty se hned převezmou, takže se okna navzájem nepřepíšou
+addEventListener('storage', ev => {
+  if (!ev.key || !/^k13\.(events|bdays|names)$/.test(ev.key) || ev.newValue == null) return;
+  let v; try { v = JSON.parse(ev.newValue); } catch (e) { return; }
+  if (!Array.isArray(v)) return;
+  if (ev.key === 'k13.events') events = v; else if (ev.key === 'k13.bdays') birthdays = v; else watchNames = v;
+  render();
+});
 }
 </script>
 <script>

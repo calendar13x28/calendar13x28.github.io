@@ -1,0 +1,19 @@
+{
+  "_popis": "Smyšlená testovací data pro regresní testy. Nejsou to data žádného uživatele.",
+  "events": [
+    { "id": "t1", "title": "Porada", "kind": "event", "date": "2026-12-22", "time": "10:00", "end": "11:00", "repeat": "none", "days": 1, "color": "", "note": "", "remind": "", "done": false, "doneDates": [] },
+    { "id": "t2", "title": "Koupit dárky", "kind": "task", "date": "2026-12-23", "time": "", "end": "", "repeat": "none", "days": 1, "color": "#3b6fd8", "note": "", "remind": "", "done": false, "doneDates": [] },
+    { "id": "t3", "title": "Běh", "kind": "event", "date": "2026-12-14", "time": "07:00", "end": "08:00", "repeat": "weekly", "weekBasis": "greg", "days": 1, "color": "", "note": "", "remind": 15, "done": false, "doneDates": [] }
+  ],
+  "series": { "title": "Plavání", "kind": "event", "date": "2026-12-28", "time": "18:00", "end": "19:00", "repeat": "weekly", "days": 1, "color": "", "note": "", "remind": "", "done": false, "doneDates": [] },
+  "backup": {
+    "app": "kalendar13x28", "version": 2,
+    "events": [
+      { "id": "x\" onmouseover=\"alert(1)", "title": "Z obnovy 1", "date": "2027-01-10", "time": "09:00", "end": "10:00", "color": "red\" style=\"x" },
+      { "id": "ok-2", "title": "Z obnovy 2", "date": "2027-01-11", "repeat": "weekly", "weekBasis": "ideal" }
+    ],
+    "bdays": [ { "name": "Testovací osoba", "md": "03-14", "year": 1990 } ],
+    "names": []
+  },
+  "badBackup": { "events": [ { "id": "zly-1", "title": "Neexistující den", "date": "2025-02-31" } ] }
+}

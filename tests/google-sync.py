@@ -152,11 +152,18 @@ with sync_playwright() as p:
     inst = [e for e in own.values() if e['summary'] == 'Plavání B']
     check('když Google pravidlo nevezme, pošlou se jednotlivé dny (52 týdnů)', 50 <= len(inst) <= 54 and all(not e.get('recurrence') for e in inst), str(len(inst)))
 
+
+    # 6b) přihlášení vypršelo (po hodině): uložení události ťuknutím přihlášení obnoví a událost odešle
+    pg.evaluate("closeSheet()"); pg.wait_for_timeout(400); pg.clock.fast_forward(3700 * 1000); pg.wait_for_timeout(300)
+    pg.click('#fab'); pg.wait_for_timeout(500); pg.fill('[name=evtitle]', 'Po hodině'); pg.click('#evForm button[type=submit]'); pg.wait_for_timeout(4000)
+    own = state['events'].get('own@x', {})
+    check('po vypršení přihlášení se nová událost po uložení odeslala', any(e['summary'] == 'Po hodině' for e in own.values()), str([e['summary'] for e in own.values()][:5]))
+    check('token je uložený i po zavření aplikace, ne v záloze', pg.evaluate("() => !!localStorage.getItem('k13.gtok')"))
     # 7) odpojení
     pg.evaluate("openGoogle()"); pg.wait_for_timeout(300); pg.click('#gOffB'); pg.wait_for_timeout(400)
     pg.evaluate("closeSheet()"); pg.wait_for_timeout(300)
     gone = not pg.evaluate("() => [...document.querySelectorAll('[data-mev], [data-ev]')].some(c => /Googlu|Porada v práci|Hory/.test(c.textContent))")
-    check('po odpojení zmizí události z Googlu, vlastní zůstanou', gone and len(json.loads(pg.evaluate("localStorage.getItem('k13.events')"))) == 3)
+    check('po odpojení zmizí události z Googlu, vlastní zůstanou', gone and len(json.loads(pg.evaluate("localStorage.getItem('k13.events')"))) == 4)
     check('žádná chyba skriptu', not errs, str(errs))
     b.close()
 

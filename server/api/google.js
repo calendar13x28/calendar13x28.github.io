@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 
 const ORIGINS = ['https://calendar13x28.github.io'];
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
-const key = () => crypto.createHash('sha256').update(process.env.ENC_KEY || '').digest();
+const key = () => crypto.createHash('sha256').update(process.env.ENC_KEY).digest();
 const b64u = b => Buffer.from(b).toString('base64url');
 
 function seal(text) {
@@ -33,6 +33,8 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   if (!ORIGINS.includes(origin)) return res.status(403).json({ error: 'origin' });
+  // Bez nakonfigurovaného klíče nesmíme vydat ani otevřít obnovovací token.
+  if (!process.env.ENC_KEY || !process.env.ENC_KEY.trim()) return res.status(503).json({ error: 'server' });
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   try {
     if (b.action === 'exchange') { // jednorázový kód z přihlašovacího okna Googlu → přístup + zašifrované dlouhodobé přihlášení
